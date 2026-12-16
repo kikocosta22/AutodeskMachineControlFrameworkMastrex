@@ -33,9 +33,12 @@
 
 {#snippet tabsBody()}
 	<Tabs.Root bind:value={activeTab} class="flex flex-col h-full min-h-0 w-full">
-		<Tabs.List>
+		<Tabs.List class="h-auto w-fit max-w-full flex-wrap justify-start gap-2 bg-transparent p-0 rounded-none">
 			{#each tabs as tab (tab.uuid)}
-				<Tabs.Trigger value={tab.uuid}>{tab.caption || tab.name}</Tabs.Trigger>
+				<Tabs.Trigger
+					value={tab.uuid}
+					class="h-auto min-h-10 flex-none rounded-full border-border bg-secondary px-4 text-muted-foreground dark:text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground dark:data-[state=active]:border-primary"
+				>{tab.caption || tab.name}</Tabs.Trigger>
 			{/each}
 		</Tabs.List>
 		{#each tabs as tab (tab.uuid)}

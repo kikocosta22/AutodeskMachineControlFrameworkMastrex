@@ -13,6 +13,20 @@
 			module.cardstyle === 'tinted';
 	});
 	let isGroupbox = $derived.by(() => { poll.v; return module.cardstyle === 'groupbox'; });
+	// "outlined" renders as a telemetry tile, "tinted" as the brand-coloured feature card.
+	// The tinted card re-points the text tokens so nested modules stay legible on red.
+	let cardClass = $derived.by(() => {
+		poll.v;
+		if (module.cardstyle === 'outlined') return 'bg-tile text-tile-foreground border-0 shadow-none py-3.5 gap-2';
+		if (module.cardstyle === 'tinted') return 'bg-gradient-to-br from-brand-bright to-brand-deep text-white border-0 shadow-none py-4 gap-2';
+		return '';
+	});
+	let cardStyle = $derived.by(() => {
+		poll.v;
+		if (module.cardstyle === 'tinted') return '--foreground: #ffffff; --muted-foreground: #ffe8e4; --border: rgba(255, 255, 255, 0.25);';
+		return '';
+	});
+	let isCompactCard = $derived.by(() => { poll.v; return module.cardstyle === 'outlined' || module.cardstyle === 'tinted'; });
 	let title = $derived.by(() => { poll.v; return module.title || ''; });
 	let subtitle = $derived.by(() => { poll.v; return module.subtitle || ''; });
 	let visible = $derived.by(() => { poll.v; return module.visible !== false; });
@@ -34,16 +48,16 @@
 		</div>
 	</fieldset>
 {:else if visible && isCard}
-	<Card.Root class="flex flex-col h-full min-h-0">
+	<Card.Root class="flex flex-col h-full min-h-0 {cardClass}" style={cardStyle}>
 		{#if title}
-			<Card.Header class="pb-1">
-				<Card.Title>{title}</Card.Title>
+			<Card.Header class="pb-1 {isCompactCard ? 'px-4' : ''}">
+				<Card.Title class={isCompactCard ? 'font-medium text-[clamp(14px,1.25vw,17px)] leading-tight text-muted-foreground' : 'font-medium text-[17px]'}>{title}</Card.Title>
 				{#if subtitle}
 					<Card.Description>{subtitle}</Card.Description>
 				{/if}
 			</Card.Header>
 		{/if}
-		<Card.Content class="flex-1 min-h-0 overflow-auto flex flex-col gap-2">
+		<Card.Content class="flex-1 min-h-0 overflow-auto flex flex-col gap-2 {isCompactCard ? 'px-4 justify-end' : ''}">
 			{#each modules as child (child.uuid)}
 				<ModuleFactory module={child} {app} />
 			{/each}
@@ -52,7 +66,7 @@
 {:else if visible}
 	<div class="flex flex-col h-full w-full gap-1">
 		{#if title}
-			<h3 class="text-base font-semibold text-foreground px-1">{title}</h3>
+			<h3 class="text-xl sm:text-2xl font-medium tracking-tight text-foreground px-1">{title}</h3>
 		{/if}
 		{#if subtitle}
 			<p class="text-sm text-muted-foreground px-1">{subtitle}</p>

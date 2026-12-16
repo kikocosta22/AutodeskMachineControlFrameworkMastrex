@@ -80,6 +80,35 @@
 		// default: onoff
 		return { pill: true, text: on ? 'On' : 'Off', style: on ? severityStyle.success : severityStyle.neutral };
 	}
+
+	const severityText: Record<string, string> = {
+		success: 'color: var(--amcf-status-success-fg);',
+		warning: 'color: var(--amcf-status-warning-fg);',
+		error: 'color: var(--amcf-status-error-fg);',
+		info: 'color: var(--amcf-status-info-fg);',
+	};
+
+	interface ReadingRender {
+		value: string;
+		unit: string;
+		style: string;
+	}
+
+	// A row without a label is shown as a large reading (telemetry tile style); its
+	// colour follows the row severity or the matched map entry, like the pills do.
+	function renderReading(row: any): ReadingRender {
+		const display = (row.display || 'text').toString();
+		let severity = severityOf(row);
+		if (display === 'number')
+			return { value: (row.value ?? '').toString(), unit: row.unit || '', style: severityText[severity] || '' };
+
+		const r = renderRowValue(row);
+		if (!severity && display === 'map') {
+			const match = (row.maps || []).find((m: any) => (m.value ?? '').toString() === (row.value ?? '').toString());
+			severity = match?.severity || '';
+		}
+		return { value: r.text, unit: '', style: severityText[severity] || '' };
+	}
 </script>
 
 {#if visible}
@@ -91,7 +120,16 @@
 			{#if rows.length === 0}
 				<div class="text-sm text-muted-foreground py-2">{module.loadingtext || 'No status available.'}</div>
 			{:else}
-				{#each rows as row (row.label)}
+				{#each rows as row, index (`${index}:${row.label}`)}
+					{#if !row.label}
+						{@const reading = renderReading(row)}
+						<div class="py-1 leading-none">
+							<span class="text-[clamp(22px,2.1vw,28px)] font-semibold tracking-tight tabular-nums" style={reading.style}>{reading.value || '—'}</span>
+							{#if reading.unit}
+								<span class="text-[clamp(11px,1vw,13px)] font-medium text-muted-foreground ml-1">{reading.unit}</span>
+							{/if}
+						</div>
+					{:else}
 					{@const r = renderRow(row)}
 					<div class="flex items-center gap-2 py-1.5 border-b last:border-b-0 border-border/60">
 						<span class="flex-1 text-sm text-muted-foreground">{row.label}</span>
@@ -101,6 +139,7 @@
 							<span class="text-sm tabular-nums">{r.text}</span>
 						{/if}
 					</div>
+					{/if}
 				{/each}
 			{/if}
 		</div>

@@ -448,6 +448,82 @@ export default class AMCApplication extends Common.AMCObject {
 		this.setStatus ("login");
 	}
 
+	// Updates the snackbar shown by the Svelte/Vue shell. Color is a named
+	// severity used by Snackbar.svelte (success / error / warning / info / secondary).
+	showSnackBar (text, timeoutMs, color) {
+		if (!this.SnackBar)
+			return;
+		this.SnackBar.Text = (text || "").toString();
+		this.SnackBar.Timeout = (typeof timeoutMs === "number" && timeoutMs > 0) ? timeoutMs : 3000;
+		this.SnackBar.Color = color || "secondary";
+		this.SnackBar.FontColor = "white";
+		this.SnackBar.Visible = !!this.SnackBar.Text;
+		if (this.AppState.appResizeEvent)
+			this.AppState.appResizeEvent ();
+	}
+
+	hideSnackBar () {
+		if (!this.SnackBar)
+			return;
+		this.SnackBar.Visible = false;
+		if (this.AppState.appResizeEvent)
+			this.AppState.appResizeEvent ();
+	}
+
+	_snackBarColorFromHint (text, colorValue) {
+		const s = (text || "").toString().toLowerCase();
+		if (s.includes("fail") || s.includes("error") || s.includes("invalid"))
+			return "error";
+		if (s.includes("timeout") || s.includes("timed out") || s.includes("warning"))
+			return "warning";
+		if (s.includes("ok") || s.includes("plc:"))
+			return "success";
+		if (typeof colorValue === "number" && colorValue >= 0) {
+			const r = colorValue & 0xff;
+			const g = (colorValue >> 8) & 0xff;
+			const b = (colorValue >> 16) & 0xff;
+			if (r > g + 30 && r > b + 30)
+				return "error";
+			if (g > r + 30 && g > b + 30)
+				return "success";
+			if (r > 180 && g > 120 && b < 100)
+				return "warning";
+		}
+		return "secondary";
+	}
+
+	processClientActions (actions) {
+		if (!Array.isArray(actions))
+			return;
+		for (let action of actions) {
+			if (!action || !action.action)
+				continue;
+			if (action.action === "activatemodaldialog") {
+				this.showDialog(action.dialogname);
+			}
+			else if (action.action === "activatepage") {
+				this.changePage(action.pagename);
+			}
+			else if (action.action === "closemodaldialog") {
+				this.closeAllDialogs();
+			}
+			else if (action.action === "streamdownload") {
+				this.streamDownload(action.downloadticket);
+			}
+			else if (action.action === "logout") {
+				this.logoutToLoginScreen();
+			}
+			else if (action.action === "showhint") {
+				const text = action.info || action.hint || "";
+				const timeout = (typeof action.timeout === "number") ? action.timeout : 3000;
+				this.showSnackBar(text, timeout, this._snackBarColorFromHint(text, action.color));
+			}
+			else if (action.action === "hidehint") {
+				this.hideSnackBar();
+			}
+		}
+	}
+
     // Resolves once the login has finished; failures switch to the error status instead of rejecting.
     requestLogin(userName, userPassword) {
 
@@ -2294,31 +2370,8 @@ export default class AMCApplication extends Common.AMCObject {
 
         this.axiosPostRequest("/event", requestBody)
         .then(resultHandleEvent => {
-			
-			if (resultHandleEvent.data.actions) {
-				if (Array.isArray(resultHandleEvent.data.actions)) {
-					let action;
-					for (action of resultHandleEvent.data.actions) {
-						if (action.action === "activatemodaldialog") {
-							this.showDialog(action.dialogname);
-						}
-						if (action.action === "activatepage") {
-							this.changePage(action.pagename);
-						}
-						if (action.action === "closemodaldialog") {
-							this.closeAllDialogs();
-						}
-						if (action.action === "streamdownload") {
-							this.streamDownload(action.downloadticket);
-						}
-						if (action.action === "logout") {
-							this.logoutToLoginScreen();
-						}
-						
-						//this.updateContentItemResult(item.uuid, item);
-					}
-				}
-			}
+			if (resultHandleEvent.data && resultHandleEvent.data.actions)
+				this.processClientActions(resultHandleEvent.data.actions);
 			
 			if (executionCallback) {
 				executionCallback ();
@@ -2327,6 +2380,7 @@ export default class AMCApplication extends Common.AMCObject {
         })
         .catch(err => {
             console.log(err);
+			this.showSnackBar("Command failed to reach the server", 4000, "error");
         });
     }
 
@@ -2335,31 +2389,8 @@ export default class AMCApplication extends Common.AMCObject {
 		
         this.axiosPostRequest("/widget/" + Assert.UUIDValue (widgetuuid) + "/" + Assert.StringValue (requestType), Assert.ObjectValue (requestJSON))
         .then(resultHandleWidgetRequest => {
-			
-			if (resultHandleWidgetRequest.data.actions) {
-				if (Array.isArray(resultHandleWidgetRequest.data.actions)) {
-					let action;
-					for (action of resultHandleWidgetRequest.data.actions) {
-						if (action.action === "activatemodaldialog") {
-							this.showDialog(action.dialogname);
-						}
-						if (action.action === "activatepage") {
-							this.changePage(action.pagename);
-						}
-						if (action.action === "closemodaldialog") {
-							this.closeAllDialogs();
-						}
-						if (action.action === "streamdownload") {
-							this.streamDownload(action.downloadticket);
-						}
-						if (action.action === "logout") {
-							this.logoutToLoginScreen();
-						}
-						
-						//this.updateContentItemResult(item.uuid, item);
-					}
-				}
-			}
+			if (resultHandleWidgetRequest.data && resultHandleWidgetRequest.data.actions)
+				this.processClientActions(resultHandleWidgetRequest.data.actions);
 			
 			if (executionCallback) {
 				executionCallback ();

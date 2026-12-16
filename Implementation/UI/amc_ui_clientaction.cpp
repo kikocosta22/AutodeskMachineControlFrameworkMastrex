@@ -163,7 +163,10 @@ CUIClientAction_ShowHint::~CUIClientAction_ShowHint()
 void CUIClientAction_ShowHint::writeToJSON(CJSONWriter& writer, CJSONWriterObject& object)
 {
 	object.addString("action", "showhint");
-
+	object.addString("info", m_sHint);
+	object.addInteger("timeout", (int64_t)m_nTimeoutInMS);
+	object.addInteger("color", (int64_t)m_nColorValue);
+	object.addInteger("fontcolor", (int64_t)m_nFontColorValue);
 }
 
 

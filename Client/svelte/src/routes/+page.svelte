@@ -19,6 +19,7 @@
 	import AlertTriangle from '@lucide/svelte/icons/triangle-alert';
 	import Sun from '@lucide/svelte/icons/sun';
 	import Moon from '@lucide/svelte/icons/moon';
+	import Wifi from '@lucide/svelte/icons/wifi';
 
 	// @ts-ignore — core JS has no type declarations yet
 	import AMCApplication from '@core/common/AMCApplication.js';
@@ -31,7 +32,8 @@
 
 	let app: any = $state(null);
 	let drawerOpen = $state(false);
-	let sidebarVisible = $state(true);
+	// The navigation rail shows icons only; expanding it adds captions and descriptions.
+	let railExpanded = $state(false);
 	let isLargeScreen = $state(false);
 
 	const poll: PollTick = initPollTick();
@@ -59,6 +61,8 @@
 	let toolbarLogoUUID = $derived.by(() => { poll.v; return themedImageUUID(app?.AppDefinition?.ToolbarLogoUUID, app?.AppDefinition?.DarkToolbarLogoUUID); });
 	let menuLogoUUID = $derived.by(() => { poll.v; return themedImageUUID(app?.AppDefinition?.MenuLogoUUID, app?.AppDefinition?.DarkMenuLogoUUID); });
 	let activePage  = $derived.by(() => { poll.v; return app?.AppState?.activePage || ''; });
+	let activeMenuItem = $derived(menuItems.find((item: any) => item.targetpage && item.targetpage === activePage) || null);
+	let userLogin   = $derived.by(() => { poll.v; return app?.userLogin?.() || ''; });
 	let currentError = $derived.by(() => { poll.v; return app?.AppState?.currentError || ''; });
 	let serverColors = $derived.by(() => { poll.v; return app?.AppDefinition?.Colors || {}; });
 	let serverDarkColors = $derived.by(() => { poll.v; return app?.AppDefinition?.DarkColors || {}; });
@@ -232,7 +236,7 @@
 
 	function toggleSidebar () {
 		if (isLargeScreen) {
-			sidebarVisible = !sidebarVisible;
+			railExpanded = !railExpanded;
 		} else {
 			drawerOpen = !drawerOpen;
 		}
@@ -251,11 +255,6 @@
 	function isMenuActive (item: any): boolean {
 		if (!item.targetpage) return false;
 		return item.targetpage === activePage;
-	}
-
-	function toolbarCaption (caption: string): string {
-		if (isSmallScreen) return '';
-		return caption;
 	}
 
 	function setDialogOpen (dialog: any, open: boolean) {
@@ -284,145 +283,184 @@
 
 <!-- Main Application -->
 {:else if status === 'ready'}
-	<!-- Header bar -->
-	<header class="h-12 bg-toolbar text-toolbar-foreground flex items-center px-3 gap-2 shrink-0">
-		<!-- Hamburger / sidebar toggle -->
-		<button class="p-2 hover:bg-toolbar-foreground/10 rounded" onclick={toggleSidebar}>
-			{#if isLargeScreen}
-				{#if sidebarVisible}
-					<PanelLeftClose class="h-5 w-5" />
+	{#snippet railIcon(item: any, active: boolean)}
+		<MdiIcon icon={item.icon} class="h-6 w-6 {active ? '' : 'opacity-90'}" />
+	{/snippet}
+
+	<!-- Header: brand | machine status | actions -->
+	<header class="grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-3 sm:px-6 lg:px-8 py-2.5 shrink-0 bg-background text-foreground">
+		<div class="flex items-center gap-2 justify-self-start min-w-0">
+			{#if !isLargeScreen}
+				<button class="grid place-items-center h-10 w-10 rounded-full bg-secondary text-foreground/85 hover:text-foreground" onclick={toggleSidebar} aria-label="Open menu">
+					<Menu class="h-5 w-5" />
+				</button>
+			{/if}
+			<button
+				class="rounded-[10px] bg-white px-2 py-1 hover:brightness-95 transition"
+				onclick={() => app.changePage(app.AppDefinition.MainPage)}
+				aria-label={appName}
+			>
+				{#if toolbarLogoUUID}
+					<img src={app.getImageURL(toolbarLogoUUID)} alt={appName} class="h-6 sm:h-7 max-w-[160px] object-contain" />
 				{:else}
-					<PanelLeftOpen class="h-5 w-5" />
+					<span class="text-sm font-semibold text-neutral-900">{appName}</span>
 				{/if}
-			{:else}
-				<Menu class="h-5 w-5" />
+			</button>
+		</div>
+
+		<div class="hidden sm:flex items-center justify-center gap-2 justify-self-center min-w-0 text-sm" aria-live="polite">
+			<Wifi class="h-4 w-4 opacity-90 shrink-0" />
+			<strong class="font-medium tracking-wide truncate">{appName}</strong>
+			<span class="text-success whitespace-nowrap">&bull; Online</span>
+			{#if userLogin}
+				<span class="text-muted-foreground truncate hidden md:inline">&middot; {userLogin}</span>
 			{/if}
-		</button>
+		</div>
 
-		<!-- Mobile overlay drawer -->
-		{#if !isLargeScreen}
-			<Sheet.Root bind:open={drawerOpen}>
-				<Sheet.Content side="left" class="w-72 p-0">
-					<Sheet.Header class="p-4 border-b">
-						<Sheet.Title>
-							{#if menuLogoUUID}
-								<img src={app.getImageURL(menuLogoUUID)} alt={appName} class="h-8 max-w-full object-contain object-left" />
-							{:else}
-								{appName}
-							{/if}
-						</Sheet.Title>
-					</Sheet.Header>
-					<ScrollArea class="flex-1 min-h-0">
-						<nav class="flex flex-col">
-							{#each menuItems as item (item.uuid)}
-								{@const active = isMenuActive(item)}
-								<button
-									class="flex items-start gap-3 px-4 py-3 text-left hover:bg-accent border-b border-border/50 transition-colors
-										{active ? 'bg-primary/5 border-l-[3px] border-l-primary' : ''}"
-									onclick={() => menuClick(item)}
-								>
-									<div class="mt-0.5 shrink-0 {active ? 'text-primary' : 'text-muted-foreground'}">
-										<MdiIcon icon={item.icon} class="h-5 w-5" />
-									</div>
-									<div>
-										<div class="text-sm font-medium {active ? 'text-primary' : ''}">{item.caption}</div>
-										<div class="text-xs text-muted-foreground">{item.description || ''}</div>
-									</div>
-								</button>
-							{/each}
-						</nav>
-					</ScrollArea>
-				</Sheet.Content>
-			</Sheet.Root>
-		{/if}
-
-		<!-- Toolbar logo / app name -->
-		<button
-			class="text-sm font-medium px-3 py-1.5 hover:bg-toolbar-foreground/10 rounded"
-			onclick={() => app.changePage(app.AppDefinition.MainPage)}
-		>
-			{#if toolbarLogoUUID}
-				<img src={app.getImageURL(toolbarLogoUUID)} alt={appName} class="h-6 max-w-[150px] object-contain" />
-			{:else}
-				<span>{appName}</span>
-			{/if}
-		</button>
-
-		<div class="flex-1"></div>
-
-		<Tooltip.Root>
-			<Tooltip.Trigger>
-				{#snippet child({ props })}
-					<button
-						{...props}
-						class="p-2 hover:bg-toolbar-foreground/10 rounded"
-						onclick={handleToggleDarkMode}
-					>
-						{#if theme.dark}
-							<Sun class="h-4 w-4" />
-						{:else}
-							<Moon class="h-4 w-4" />
-						{/if}
-					</button>
-				{/snippet}
-			</Tooltip.Trigger>
-			<Tooltip.Content>{theme.dark ? 'Switch to light mode' : 'Switch to dark mode'}</Tooltip.Content>
-		</Tooltip.Root>
-
-		{#each toolbarItems as item (item.uuid)}
+		<div class="flex items-center gap-2 sm:gap-2.5 justify-self-end">
 			<Tooltip.Root>
 				<Tooltip.Trigger>
 					{#snippet child({ props })}
 						<button
 							{...props}
-							class="text-sm px-3 py-1.5 hover:bg-toolbar-foreground/10 rounded flex items-center gap-1.5"
-							onclick={() => toolbarClick(item)}
+							class="grid place-items-center h-10 w-10 rounded-full bg-secondary text-foreground/85 hover:text-foreground hover:bg-accent transition-colors"
+							onclick={handleToggleDarkMode}
+							aria-label={theme.dark ? 'Switch to light mode' : 'Switch to dark mode'}
 						>
-							{#if item.icon}
-								<MdiIcon icon={item.icon} class="h-4 w-4" />
+							{#if theme.dark}
+								<Sun class="h-[18px] w-[18px]" />
+							{:else}
+								<Moon class="h-[18px] w-[18px]" />
 							{/if}
-							{toolbarCaption(item.caption)}
 						</button>
 					{/snippet}
 				</Tooltip.Trigger>
-				<Tooltip.Content>{item.caption}</Tooltip.Content>
+				<Tooltip.Content>{theme.dark ? 'Switch to light mode' : 'Switch to dark mode'}</Tooltip.Content>
 			</Tooltip.Root>
-		{/each}
+
+			{#each toolbarItems as item (item.uuid)}
+				<Tooltip.Root>
+					<Tooltip.Trigger>
+						{#snippet child({ props })}
+							<button
+								{...props}
+								class="grid place-items-center h-10 w-10 rounded-full bg-secondary text-foreground/85 hover:text-foreground hover:bg-accent transition-colors"
+								onclick={() => toolbarClick(item)}
+								aria-label={item.caption}
+							>
+								{#if item.icon}
+									<MdiIcon icon={item.icon} class="h-[18px] w-[18px]" />
+								{:else}
+									<span class="text-xs">{item.caption}</span>
+								{/if}
+							</button>
+						{/snippet}
+					</Tooltip.Trigger>
+					<Tooltip.Content>{item.caption}</Tooltip.Content>
+				</Tooltip.Root>
+			{/each}
+		</div>
 	</header>
 
-	<!-- Body: permanent sidebar + page content -->
-	<div class="flex flex-1 min-h-0">
-		<!-- Permanent sidebar (large screens) -->
-		{#if isLargeScreen && sidebarVisible}
-			<aside class="w-72 border-r border-border bg-card shrink-0 flex flex-col">
-				<div class="p-4 border-b font-semibold text-sm">
-					{#if menuLogoUUID}
-						<img src={app.getImageURL(menuLogoUUID)} alt={appName} class="h-8 max-w-full object-contain object-left" />
-					{:else}
-						{appName}
-					{/if}
-				</div>
+	<!-- Mobile overlay drawer -->
+	{#if !isLargeScreen}
+		<Sheet.Root bind:open={drawerOpen}>
+			<Sheet.Content side="left" class="w-72 p-0 bg-background">
+				<Sheet.Header class="p-4 border-b">
+					<Sheet.Title>
+						{#if menuLogoUUID}
+							<img src={app.getImageURL(menuLogoUUID)} alt={appName} class="h-8 max-w-full object-contain object-left" />
+						{:else}
+							{appName}
+						{/if}
+					</Sheet.Title>
+				</Sheet.Header>
 				<ScrollArea class="flex-1 min-h-0">
-					<nav class="flex flex-col">
+					<nav class="flex flex-col gap-1.5 p-3">
 						{#each menuItems as item (item.uuid)}
 							{@const active = isMenuActive(item)}
 							<button
-								class="flex items-start gap-3 px-4 py-3 text-left hover:bg-accent border-b border-border/50 transition-colors
-									{active ? 'bg-primary/5 border-l-[3px] border-l-primary' : ''}"
+								class="flex items-start gap-3 px-3 py-2.5 text-left rounded-2xl transition-colors
+									{active ? 'bg-gradient-to-b from-brand-bright to-brand-deep text-white' : 'text-sidebar-foreground hover:text-foreground hover:bg-secondary'}"
 								onclick={() => menuClick(item)}
 							>
-								<div class="mt-0.5 shrink-0 {active ? 'text-primary' : 'text-muted-foreground'}">
-									<MdiIcon icon={item.icon} class="h-5 w-5" />
-								</div>
-								<div>
-									<div class="text-sm font-medium {active ? 'text-primary' : ''}">{item.caption}</div>
-									<div class="text-xs text-muted-foreground">{item.description || ''}</div>
+								<div class="mt-0.5 shrink-0">{@render railIcon(item, active)}</div>
+								<div class="min-w-0">
+									<div class="text-sm font-medium">{item.caption}</div>
+									<div class="text-xs {active ? 'text-white/80' : 'text-muted-foreground'}">{item.description || ''}</div>
 								</div>
 							</button>
 						{/each}
 					</nav>
 				</ScrollArea>
-			</aside>
+			</Sheet.Content>
+		</Sheet.Root>
+	{/if}
+
+	<!-- Body: navigation rail + page workspace -->
+	<div class="flex flex-1 min-h-0">
+		{#if isLargeScreen}
+			<nav
+				class="shrink-0 flex flex-col min-h-0 overflow-y-auto py-2 {railExpanded ? 'w-72 px-3 gap-1.5' : 'items-center px-3 gap-[clamp(6px,1.2vh,14px)]'}"
+				style="--mx-nav: clamp(52px, 4.2vw, 68px)"
+				aria-label="Primary"
+			>
+				{#each menuItems as item (item.uuid)}
+					{@const active = isMenuActive(item)}
+					{#if railExpanded}
+						<button
+							class="flex items-start gap-3 px-3 py-2.5 text-left rounded-2xl transition-colors shrink-0
+								{active ? 'bg-gradient-to-b from-brand-bright to-brand-deep text-white' : 'text-sidebar-foreground hover:text-foreground hover:bg-secondary'}"
+							onclick={() => menuClick(item)}
+							aria-current={active ? 'page' : undefined}
+						>
+							<div class="mt-0.5 shrink-0">{@render railIcon(item, active)}</div>
+							<div class="min-w-0">
+								<div class="text-sm font-medium">{item.caption}</div>
+								<div class="text-xs {active ? 'text-white/80' : 'text-muted-foreground'}">{item.description || ''}</div>
+							</div>
+						</button>
+					{:else}
+						<Tooltip.Root>
+							<Tooltip.Trigger>
+								{#snippet child({ props })}
+									<button
+										{...props}
+										class="grid place-items-center shrink-0 rounded-[27px] transition-colors
+											{active ? 'bg-gradient-to-b from-brand-bright to-brand-deep text-white' : 'text-sidebar-foreground hover:text-foreground'}"
+										style="width: var(--mx-nav); height: var(--mx-nav)"
+										onclick={() => menuClick(item)}
+										aria-label={item.caption}
+										aria-current={active ? 'page' : undefined}
+									>
+										{@render railIcon(item, active)}
+									</button>
+								{/snippet}
+							</Tooltip.Trigger>
+							<Tooltip.Content side="right">
+								<div class="font-medium">{item.caption}</div>
+								{#if item.description}
+									<div class="text-xs opacity-80 max-w-64">{item.description}</div>
+								{/if}
+							</Tooltip.Content>
+						</Tooltip.Root>
+					{/if}
+				{/each}
+
+				<div class="flex-1"></div>
+				<button
+					class="grid place-items-center shrink-0 h-10 w-10 rounded-full text-sidebar-foreground hover:text-foreground hover:bg-secondary transition-colors {railExpanded ? 'self-end' : ''}"
+					onclick={toggleSidebar}
+					aria-label={railExpanded ? 'Collapse menu' : 'Expand menu'}
+					title={railExpanded ? 'Collapse menu' : 'Expand menu'}
+				>
+					{#if railExpanded}
+						<PanelLeftClose class="h-5 w-5" />
+					{:else}
+						<PanelLeftOpen class="h-5 w-5" />
+					{/if}
+				</button>
+			</nav>
 		{/if}
 
 		<!-- Page content -->
@@ -435,7 +473,7 @@
 					     flex-1 (logs) is confined to the page and scrolls itself. -->
 					{@const modules = page.modules || []}
 					{@const fillsPage = modules.length === 1}
-					<div class="absolute inset-2 overflow-auto flex flex-col gap-2">
+					<div class="absolute top-1 bottom-3 left-2 right-2 lg:left-0 lg:right-5 overflow-auto flex flex-col gap-3">
 						{#each modules as mod (mod.uuid)}
 							<div class={fillsPage ? 'flex-1 min-h-0 flex flex-col' : 'shrink-0'}>
 								<ModuleFactory module={mod} {app} />
@@ -453,7 +491,7 @@
 			open={dialog.name === activeDialogName}
 			onOpenChange={(open) => setDialogOpen(dialog, open)}
 		>
-			<Dialog.Content class="sm:max-w-[50vw] max-h-[80vh] overflow-hidden flex flex-col">
+			<Dialog.Content class="sm:max-w-[50vw] max-h-[80vh] overflow-hidden flex flex-col rounded-2xl bg-card">
 				{#if dialog.title}
 					<Dialog.Header class="shrink-0">
 						<Dialog.Title>{dialog.title}</Dialog.Title>
@@ -471,10 +509,14 @@
 	<!-- Snackbar -->
 	<Snackbar {app} />
 
-	<!-- Footer -->
-	<footer class="h-8 bg-toolbar text-toolbar-foreground/60 flex items-center justify-end px-4 text-xs shrink-0">
+	<!-- Footer: current area | copyright -->
+	<footer class="flex items-center justify-between gap-4 border-t border-border bg-panel text-foreground px-4 sm:px-6 lg:px-8 py-1.5 shrink-0">
+		<div class="min-w-0 flex-1">
+			<strong class="block text-xs font-semibold truncate">{activeMenuItem?.caption || appName}</strong>
+			<p class="text-xs text-muted-foreground truncate">{activeMenuItem?.description || 'Ready'}</p>
+		</div>
 		{#if copyright}
-			&copy; {copyright}
+			<div class="text-xs text-muted-foreground shrink-0">&copy; {copyright}</div>
 		{/if}
 	</footer>
 

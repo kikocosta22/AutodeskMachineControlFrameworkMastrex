@@ -25,10 +25,10 @@
 	};
 
 	const variantMap: Record<string, string> = {
-		ok: 'border-green-600/25 bg-green-50 text-green-800',
-		warning: 'border-amber-500/25 bg-amber-50 text-amber-800',
-		error: 'border-destructive/25 bg-red-50 text-red-800',
-		info: 'border-blue-500/25 bg-blue-50 text-blue-800',
+		ok: 'border-green-600/25 bg-green-50 text-green-800 dark:border-(--amcf-status-success-fg)/30 dark:bg-(--amcf-status-success-bg) dark:text-(--amcf-status-success-fg)',
+		warning: 'border-amber-500/25 bg-amber-50 text-amber-800 dark:border-(--amcf-status-warning-fg)/30 dark:bg-(--amcf-status-warning-bg) dark:text-(--amcf-status-warning-fg)',
+		error: 'border-destructive/25 bg-red-50 text-red-800 dark:border-(--amcf-status-error-fg)/30 dark:bg-(--amcf-status-error-bg) dark:text-(--amcf-status-error-fg)',
+		info: 'border-blue-500/25 bg-blue-50 text-blue-800 dark:border-(--amcf-status-info-fg)/30 dark:bg-(--amcf-status-info-bg) dark:text-(--amcf-status-info-fg)',
 		archive: 'border-muted-foreground/25 bg-muted text-muted-foreground',
 	};
 

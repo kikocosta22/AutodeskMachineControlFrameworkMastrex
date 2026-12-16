@@ -47,9 +47,9 @@
 </script>
 
 {#if show}
-	<div class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[9999] animate-in slide-in-from-bottom-4 fade-in duration-300">
-		<div class="flex items-center gap-3 px-5 py-3 rounded-lg shadow-lg min-w-[280px] max-w-[560px] {bgClass}">
-			<span class="text-sm flex-1">{text}</span>
+	<div class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[9999] animate-in slide-in-from-bottom-4 fade-in duration-300 pointer-events-auto">
+		<div class="flex items-center gap-3 px-5 py-3 rounded-xl shadow-lg min-w-[280px] max-w-[640px] border border-white/10 {bgClass}">
+			<span class="text-sm font-medium flex-1 break-words">{text}</span>
 			<button class="p-1 rounded hover:bg-white/20 transition-colors shrink-0" onclick={dismiss}>
 				<X class="h-4 w-4" />
 			</button>
