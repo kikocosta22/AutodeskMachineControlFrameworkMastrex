@@ -32,16 +32,17 @@
 	let subtitle = $derived.by(() => { poll.v; return module.subtitle || ''; });
 	let visible = $derived.by(() => { poll.v; return module.visible !== false; });
 	let modules = $derived.by(() => { poll.v; return [...(module.modules || [])]; });
-	// Compact telemetry tiles never scroll internally. Elevated cards with scrollbars=1
-	// let the grid cell scroll (AMCModule_Grid) so the card body stays overflow-hidden
-	// and avoids nested scrollbars. Non-grid elevated cards may still need soft scroll.
+	// Grid cells with scrollbars=1 scroll at the cell wrapper (AMCModule_Grid), so the
+	// card body stays overflow-hidden there. Compact tiles use a soft auto scrollbar only
+	// when content is taller than the tile (e.g. Filter with Chamber/Gas/Plate rows).
 	let inScrollableGridCell = $derived.by(() => {
 		poll.v;
 		return module.scrollbars === true || module.scrollbars === 1 || module.scrollbars === '1';
 	});
 	let bodyOverflow = $derived.by(() => {
 		poll.v;
-		if (isCompactCard || inScrollableGridCell) return 'overflow-hidden';
+		if (inScrollableGridCell) return 'overflow-hidden';
+		if (isCompactCard) return 'overflow-y-auto overflow-x-hidden amcf-card-scroll';
 		if (module.cardstyle === 'elevated') return 'overflow-y-auto overflow-x-hidden amcf-card-scroll';
 		return 'overflow-hidden';
 	});
