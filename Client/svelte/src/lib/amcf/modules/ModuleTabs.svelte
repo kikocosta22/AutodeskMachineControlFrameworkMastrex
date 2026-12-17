@@ -42,7 +42,7 @@
 			{/each}
 		</Tabs.List>
 		{#each tabs as tab (tab.uuid)}
-			<Tabs.Content value={tab.uuid} class="flex-1 min-h-0 overflow-auto flex flex-col pt-2">
+			<Tabs.Content value={tab.uuid} class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden amcf-card-scroll flex flex-col pt-2">
 				<!-- Inactive tab content stays mounted (only hidden), so tell nested modules whether they are shown. -->
 				<DisplayScope active={activeTab === tab.uuid}>
 					<ModuleFactory module={tab} {app} />
@@ -63,7 +63,7 @@
 					{/if}
 				</Card.Header>
 			{/if}
-			<Card.Content class="flex-1 min-h-0 overflow-auto flex flex-col gap-2">
+			<Card.Content class="flex-1 min-h-0 overflow-hidden flex flex-col gap-2">
 				{@render tabsBody()}
 			</Card.Content>
 		</Card.Root>

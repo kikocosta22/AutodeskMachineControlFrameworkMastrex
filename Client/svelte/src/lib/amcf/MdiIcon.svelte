@@ -34,6 +34,7 @@
 	import Video from '@lucide/svelte/icons/video';
 	import Camera from '@lucide/svelte/icons/camera';
 	import Bell from '@lucide/svelte/icons/bell';
+	import BellOff from '@lucide/svelte/icons/bell-off';
 	import Printer from '@lucide/svelte/icons/printer';
 	import Power from '@lucide/svelte/icons/power';
 	import CircleDot from '@lucide/svelte/icons/circle-dot';
@@ -45,16 +46,23 @@
 	import Zap from '@lucide/svelte/icons/zap';
 	import Shield from '@lucide/svelte/icons/shield';
 	import Clock from '@lucide/svelte/icons/clock';
+	import History from '@lucide/svelte/icons/history';
 	import Calendar from '@lucide/svelte/icons/calendar';
 	import Map from '@lucide/svelte/icons/map';
 	import Navigation from '@lucide/svelte/icons/navigation';
 	import Send from '@lucide/svelte/icons/send';
 	import Mail from '@lucide/svelte/icons/mail';
+	import MessageSquare from '@lucide/svelte/icons/message-square';
 	import Terminal from '@lucide/svelte/icons/terminal';
 	import Code from '@lucide/svelte/icons/code';
 	import Database from '@lucide/svelte/icons/database';
 	import HardDrive from '@lucide/svelte/icons/hard-drive';
 	import Wifi from '@lucide/svelte/icons/wifi';
+	import LayoutGrid from '@lucide/svelte/icons/layout-grid';
+	import Users from '@lucide/svelte/icons/users';
+	import Bot from '@lucide/svelte/icons/bot';
+	import Lightbulb from '@lucide/svelte/icons/lightbulb';
+	import Hand from '@lucide/svelte/icons/hand';
 	import CircleIcon from '@lucide/svelte/icons/circle';
 
 	let { icon = '', class: className = 'h-4 w-4' }: { icon?: string; class?: string } = $props();
@@ -85,6 +93,7 @@
 		'mdi-play-circle-outline': Play,
 		'mdi-stop': Square,
 		'mdi-stop-circle': Square,
+		'mdi-stop-circle-outline': Square,
 		'mdi-pause': Pause,
 		'mdi-pause-circle': Pause,
 		'mdi-refresh': RefreshCw,
@@ -125,6 +134,8 @@
 		'mdi-format-list-bulleted': List,
 		'mdi-format-list-numbered': List,
 		'mdi-view-list': List,
+		'mdi-view-grid': LayoutGrid,
+		'mdi-view-grid-outline': LayoutGrid,
 		'mdi-table': Table,
 		'mdi-table-large': Table,
 		'mdi-image': ImageIcon,
@@ -135,8 +146,12 @@
 		'mdi-camera-outline': Camera,
 		'mdi-bell': Bell,
 		'mdi-bell-outline': Bell,
+		'mdi-bell-off': BellOff,
+		'mdi-bell-off-outline': BellOff,
 		'mdi-printer': Printer,
+		'mdi-printer-outline': Printer,
 		'mdi-printer-3d': Printer,
+		'mdi-printer-3d-outline': Printer,
 		'mdi-printer-3d-nozzle': Printer,
 		'mdi-power': Power,
 		'mdi-power-standby': Power,
@@ -158,6 +173,7 @@
 		'mdi-clock': Clock,
 		'mdi-clock-outline': Clock,
 		'mdi-timer': Clock,
+		'mdi-history': History,
 		'mdi-calendar': Calendar,
 		'mdi-calendar-outline': Calendar,
 		'mdi-map': Map,
@@ -167,6 +183,17 @@
 		'mdi-send': Send,
 		'mdi-email': Mail,
 		'mdi-email-outline': Mail,
+		'mdi-message': MessageSquare,
+		'mdi-message-outline': MessageSquare,
+		'mdi-account-group': Users,
+		'mdi-account-group-outline': Users,
+		'mdi-robot': Bot,
+		'mdi-robot-industrial': Bot,
+		'mdi-robot-industrial-outline': Bot,
+		'mdi-lightbulb': Lightbulb,
+		'mdi-lightbulb-outline': Lightbulb,
+		'mdi-hand-back-left': Hand,
+		'mdi-hand-back-left-outline': Hand,
 		'mdi-console': Terminal,
 		'mdi-console-line': Terminal,
 		'mdi-code-tags': Code,

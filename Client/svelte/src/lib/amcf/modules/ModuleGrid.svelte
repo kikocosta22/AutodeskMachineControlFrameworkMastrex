@@ -13,7 +13,10 @@
 {#if visible}
 	<div class="w-full h-full" style={cssstyle}>
 		{#each sections as section (section.uuid)}
-			<div style="min-height:0;height:100%;{section.cssstyle || ''}">
+			<div
+				class={section.scrollbars ? 'amcf-card-scroll' : ''}
+				style="min-height:0;height:100%;{section.cssstyle || ''}"
+			>
 				<ModuleFactory module={section} {app} />
 			</div>
 		{/each}

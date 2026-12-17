@@ -32,9 +32,10 @@
 
 	let app: any = $state(null);
 	let drawerOpen = $state(false);
-	// The navigation rail shows icons only; expanding it adds captions and descriptions.
-	let railExpanded = $state(false);
+	// Expanded rail shows captions; collapsed keeps icon + tooltip. Preference is remembered.
+	let railExpanded = $state(true);
 	let isLargeScreen = $state(false);
+	const RAIL_PREF_KEY = 'mastrex.railExpanded';
 
 	const poll: PollTick = initPollTick();
 	const moduleChanges = initModuleChanges();
@@ -190,6 +191,12 @@
 		restoreHighContrastPreference();
 		theme.dark = restoreDarkModePreference('system');
 
+		try {
+			const saved = localStorage.getItem(RAIL_PREF_KEY);
+			if (saved === '0') railExpanded = false;
+			else if (saved === '1') railExpanded = true;
+		} catch { /* ignore */ }
+
 		mql = window.matchMedia('(min-width: 1024px)');
 		isLargeScreen = mql.matches;
 		mql.addEventListener('change', handleScreenChange);
@@ -237,6 +244,7 @@
 	function toggleSidebar () {
 		if (isLargeScreen) {
 			railExpanded = !railExpanded;
+			try { localStorage.setItem(RAIL_PREF_KEY, railExpanded ? '1' : '0'); } catch { /* ignore */ }
 		} else {
 			drawerOpen = !drawerOpen;
 		}
@@ -401,23 +409,26 @@
 	<div class="flex flex-1 min-h-0">
 		{#if isLargeScreen}
 			<nav
-				class="shrink-0 flex flex-col min-h-0 overflow-y-auto py-2 {railExpanded ? 'w-72 px-3 gap-1.5' : 'items-center px-3 gap-[clamp(6px,1.2vh,14px)]'}"
-				style="--mx-nav: clamp(52px, 4.2vw, 68px)"
+				class="shrink-0 flex flex-col min-h-0 overflow-y-auto overflow-x-hidden py-3 transition-[width] duration-200 ease-out
+					{railExpanded ? 'w-[17.5rem] px-3 gap-1' : 'w-[5.25rem] items-center px-2 gap-[clamp(6px,1.1vh,12px)]'}"
+				style="--mx-nav: clamp(48px, 3.8vw, 56px)"
 				aria-label="Primary"
 			>
 				{#each menuItems as item (item.uuid)}
 					{@const active = isMenuActive(item)}
 					{#if railExpanded}
 						<button
-							class="flex items-start gap-3 px-3 py-2.5 text-left rounded-2xl transition-colors shrink-0
-								{active ? 'bg-gradient-to-b from-brand-bright to-brand-deep text-white' : 'text-sidebar-foreground hover:text-foreground hover:bg-secondary'}"
+							class="flex items-center gap-3 px-3 py-2.5 text-left rounded-2xl transition-colors shrink-0
+								{active ? 'bg-gradient-to-b from-brand-bright to-brand-deep text-white shadow-sm' : 'text-sidebar-foreground hover:text-foreground hover:bg-secondary/80'}"
 							onclick={() => menuClick(item)}
 							aria-current={active ? 'page' : undefined}
 						>
-							<div class="mt-0.5 shrink-0">{@render railIcon(item, active)}</div>
-							<div class="min-w-0">
-								<div class="text-sm font-medium">{item.caption}</div>
-								<div class="text-xs {active ? 'text-white/80' : 'text-muted-foreground'}">{item.description || ''}</div>
+							<div class="shrink-0 grid place-items-center h-7 w-7">{@render railIcon(item, active)}</div>
+							<div class="min-w-0 flex-1">
+								<div class="text-[13px] font-medium leading-tight truncate">{item.caption}</div>
+								{#if item.description}
+									<div class="text-[11px] leading-snug mt-0.5 line-clamp-2 {active ? 'text-white/75' : 'text-muted-foreground'}">{item.description}</div>
+								{/if}
 							</div>
 						</button>
 					{:else}
@@ -426,8 +437,8 @@
 								{#snippet child({ props })}
 									<button
 										{...props}
-										class="grid place-items-center shrink-0 rounded-[27px] transition-colors
-											{active ? 'bg-gradient-to-b from-brand-bright to-brand-deep text-white' : 'text-sidebar-foreground hover:text-foreground'}"
+										class="grid place-items-center shrink-0 rounded-2xl transition-colors
+											{active ? 'bg-gradient-to-b from-brand-bright to-brand-deep text-white shadow-sm' : 'text-sidebar-foreground hover:text-foreground hover:bg-secondary/80'}"
 										style="width: var(--mx-nav); height: var(--mx-nav)"
 										onclick={() => menuClick(item)}
 										aria-label={item.caption}
@@ -437,19 +448,19 @@
 									</button>
 								{/snippet}
 							</Tooltip.Trigger>
-							<Tooltip.Content side="right">
+							<Tooltip.Content side="right" class="max-w-64">
 								<div class="font-medium">{item.caption}</div>
 								{#if item.description}
-									<div class="text-xs opacity-80 max-w-64">{item.description}</div>
+									<div class="text-xs opacity-80">{item.description}</div>
 								{/if}
 							</Tooltip.Content>
 						</Tooltip.Root>
 					{/if}
 				{/each}
 
-				<div class="flex-1"></div>
+				<div class="flex-1 min-h-2"></div>
 				<button
-					class="grid place-items-center shrink-0 h-10 w-10 rounded-full text-sidebar-foreground hover:text-foreground hover:bg-secondary transition-colors {railExpanded ? 'self-end' : ''}"
+					class="grid place-items-center shrink-0 h-10 w-10 rounded-full text-sidebar-foreground hover:text-foreground hover:bg-secondary transition-colors {railExpanded ? 'self-end mb-1' : 'mb-1'}"
 					onclick={toggleSidebar}
 					aria-label={railExpanded ? 'Collapse menu' : 'Expand menu'}
 					title={railExpanded ? 'Collapse menu' : 'Expand menu'}
@@ -473,7 +484,7 @@
 					     flex-1 (logs) is confined to the page and scrolls itself. -->
 					{@const modules = page.modules || []}
 					{@const fillsPage = modules.length === 1}
-					<div class="absolute top-1 bottom-3 left-2 right-2 lg:left-0 lg:right-5 overflow-auto flex flex-col gap-3">
+					<div class="absolute top-1 bottom-3 left-2 right-2 lg:left-0 lg:right-5 overflow-y-auto overflow-x-hidden flex flex-col gap-3 amcf-page-scroll">
 						{#each modules as mod (mod.uuid)}
 							<div class={fillsPage ? 'flex-1 min-h-0 flex flex-col' : 'shrink-0'}>
 								<ModuleFactory module={mod} {app} />

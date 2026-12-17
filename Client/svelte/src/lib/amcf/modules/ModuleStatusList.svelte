@@ -123,20 +123,20 @@
 				{#each rows as row, index (`${index}:${row.label}`)}
 					{#if !row.label}
 						{@const reading = renderReading(row)}
-						<div class="py-1 leading-none">
-							<span class="text-[clamp(22px,2.1vw,28px)] font-semibold tracking-tight tabular-nums" style={reading.style}>{reading.value || '—'}</span>
+						<div class="py-0.5 leading-none">
+							<span class="text-[clamp(20px,1.9vw,26px)] font-semibold tracking-tight tabular-nums" style={reading.style}>{reading.value || '—'}</span>
 							{#if reading.unit}
 								<span class="text-[clamp(11px,1vw,13px)] font-medium text-muted-foreground ml-1">{reading.unit}</span>
 							{/if}
 						</div>
 					{:else}
 					{@const r = renderRow(row)}
-					<div class="flex items-center gap-2 py-1.5 border-b last:border-b-0 border-border/60">
-						<span class="flex-1 text-sm text-muted-foreground">{row.label}</span>
+					<div class="flex items-center gap-2 py-1 border-b last:border-b-0 border-border/50">
+						<span class="flex-1 text-[13px] text-muted-foreground truncate">{row.label}</span>
 						{#if r.pill}
-							<span class="inline-block rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums" style={r.style}>{r.text}</span>
+							<span class="inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums shrink-0" style={r.style}>{r.text}</span>
 						{:else}
-							<span class="text-sm tabular-nums">{r.text}</span>
+							<span class="text-[13px] tabular-nums shrink-0 text-right max-w-[55%] truncate">{r.text}</span>
 						{/if}
 					</div>
 					{/if}

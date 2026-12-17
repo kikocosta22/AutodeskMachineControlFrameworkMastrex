@@ -83,9 +83,11 @@ export default class AMCApplicationModule_Grid extends Common.AMCApplicationModu
 					marginy = "margin-top: auto; margin-bottom: 0;";
 			}
 			
+			// "auto" only shows a scrollbar when content overflows; "scroll" always
+			// reserved a loud gutter and stacked with card-level overflow.
 			var overflowtype;
 			if (section.scrollbars) {
-				overflowtype = "scroll";
+				overflowtype = "auto";
 			} else {
 				overflowtype = "hidden";
 			}

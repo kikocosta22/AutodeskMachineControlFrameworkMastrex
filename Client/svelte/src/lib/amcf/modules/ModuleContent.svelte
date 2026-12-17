@@ -17,8 +17,9 @@
 	// The tinted card re-points the text tokens so nested modules stay legible on red.
 	let cardClass = $derived.by(() => {
 		poll.v;
-		if (module.cardstyle === 'outlined') return 'bg-tile text-tile-foreground border-0 shadow-none py-3.5 gap-2';
-		if (module.cardstyle === 'tinted') return 'bg-gradient-to-br from-brand-bright to-brand-deep text-white border-0 shadow-none py-4 gap-2';
+		if (module.cardstyle === 'outlined') return 'bg-tile text-tile-foreground border-0 shadow-none py-3 gap-1.5';
+		if (module.cardstyle === 'tinted') return 'bg-gradient-to-br from-brand-bright to-brand-deep text-white border-0 shadow-none py-3.5 gap-1.5';
+		if (module.cardstyle === 'elevated') return 'py-4 gap-2 shadow-sm';
 		return '';
 	});
 	let cardStyle = $derived.by(() => {
@@ -31,6 +32,20 @@
 	let subtitle = $derived.by(() => { poll.v; return module.subtitle || ''; });
 	let visible = $derived.by(() => { poll.v; return module.visible !== false; });
 	let modules = $derived.by(() => { poll.v; return [...(module.modules || [])]; });
+	// Compact telemetry tiles never scroll internally. Elevated cards with scrollbars=1
+	// let the grid cell scroll (AMCModule_Grid) so the card body stays overflow-hidden
+	// and avoids nested scrollbars. Non-grid elevated cards may still need soft scroll.
+	let inScrollableGridCell = $derived.by(() => {
+		poll.v;
+		return module.scrollbars === true || module.scrollbars === 1 || module.scrollbars === '1';
+	});
+	let bodyOverflow = $derived.by(() => {
+		poll.v;
+		if (isCompactCard || inScrollableGridCell) return 'overflow-hidden';
+		if (module.cardstyle === 'elevated') return 'overflow-y-auto overflow-x-hidden amcf-card-scroll';
+		return 'overflow-hidden';
+	});
+	let allowScroll = $derived(bodyOverflow.includes('overflow-y-auto'));
 </script>
 
 {#if visible && isGroupbox}
@@ -50,14 +65,14 @@
 {:else if visible && isCard}
 	<Card.Root class="flex flex-col h-full min-h-0 {cardClass}" style={cardStyle}>
 		{#if title}
-			<Card.Header class="pb-1 {isCompactCard ? 'px-4' : ''}">
-				<Card.Title class={isCompactCard ? 'font-medium text-[clamp(14px,1.25vw,17px)] leading-tight text-muted-foreground' : 'font-medium text-[17px]'}>{title}</Card.Title>
+			<Card.Header class="pb-0.5 {isCompactCard ? 'px-4' : 'px-5'}">
+				<Card.Title class={isCompactCard ? 'font-medium text-[clamp(13px,1.15vw,15px)] leading-tight text-muted-foreground' : 'font-medium text-[16px]'}>{title}</Card.Title>
 				{#if subtitle}
 					<Card.Description>{subtitle}</Card.Description>
 				{/if}
 			</Card.Header>
 		{/if}
-		<Card.Content class="flex-1 min-h-0 overflow-auto flex flex-col gap-2 {isCompactCard ? 'px-4 justify-end' : ''}">
+		<Card.Content class="flex-1 min-h-0 {bodyOverflow} flex flex-col gap-2 {isCompactCard ? 'px-4 justify-end' : 'px-5'}">
 			{#each modules as child (child.uuid)}
 				<ModuleFactory module={child} {app} />
 			{/each}
@@ -71,7 +86,7 @@
 		{#if subtitle}
 			<p class="text-sm text-muted-foreground px-1">{subtitle}</p>
 		{/if}
-		<div class="flex-1 min-h-0 flex flex-col gap-2 w-full">
+		<div class="flex-1 min-h-0 flex flex-col gap-2 w-full {allowScroll ? 'overflow-y-auto amcf-card-scroll' : 'overflow-hidden'}">
 			{#each modules as child (child.uuid)}
 				<ModuleFactory module={child} {app} />
 			{/each}

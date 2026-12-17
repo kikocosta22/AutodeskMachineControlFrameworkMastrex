@@ -6,7 +6,11 @@ cd %basepath%
 
 if exist "..\build_client_svelte" (
 	echo Error: build_client_svelte directory already exists. Please remove it before running this script.
-	exit 1
+	echo.
+	if "%1" neq "NOPAUSE" (
+		pause
+	)
+	exit /b 1
 )
 
 if not exist "..\build_client_svelte" (mkdir "..\build_client_svelte")
