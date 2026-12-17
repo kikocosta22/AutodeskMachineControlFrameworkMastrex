@@ -83,18 +83,19 @@ export default class AMCApplicationModule_Grid extends Common.AMCApplicationModu
 					marginy = "margin-top: auto; margin-bottom: 0;";
 			}
 			
-			// "auto" only shows a scrollbar when content overflows; "scroll" always
-			// reserved a loud gutter and stacked with card-level overflow.
-			var overflowtype;
+			// Vertical scroll only when requested — never introduce horizontal
+			// scrollbars on operational control panels (HMI layout contract).
+			var overflowY;
+			var overflowX = "hidden";
 			if (section.scrollbars) {
-				overflowtype = "auto";
+				overflowY = "auto";
 			} else {
-				overflowtype = "hidden";
+				overflowY = "hidden";
 			}
 
 			var paddingStyle = (this.padding > 0) ? ("padding:" + this.padding + "px; box-sizing:border-box;") : "";
 
-			section.cssstyle = "overflow:" + overflowtype + "; overflow-x:" + overflowtype + "; grid-area:" + section.name + ";" + marginx + marginy + paddingStyle;
+			section.cssstyle = "overflow-x:" + overflowX + "; overflow-y:" + overflowY + "; min-width:0; min-height:0; grid-area:" + section.name + ";" + marginx + marginy + paddingStyle;
 			
 			
 			if (section) {				
@@ -108,7 +109,7 @@ export default class AMCApplicationModule_Grid extends Common.AMCApplicationModu
 		}
 		
 		
-		this.cssstyle = "display: grid; width:100%; height:100%;";
+		this.cssstyle = "display: grid; width:100%; height:100%; min-width:0; min-height:0;";
 
 		let columnString = "";
         let rowString = "";

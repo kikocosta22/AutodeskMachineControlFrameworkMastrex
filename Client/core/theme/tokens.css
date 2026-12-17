@@ -67,21 +67,33 @@
 	--amcf-color-border:          #C8CCD0;
 	--amcf-color-border-strong:   #9BA3AB;
 
-	/* ── Typography ───────────────────────────────────────────────── */
+	/* ── Typography (industrial HMI density) ──────────────────────── */
 	--amcf-font-family:           "Segoe UI", "Inter", "Helvetica Neue", Arial, sans-serif;
 	--amcf-font-family-mono:      "Cascadia Code", "Fira Code", Consolas, monospace;
 
-	--amcf-typo-h1-size:          24px;
-	--amcf-typo-h1-weight:        700;
-	--amcf-typo-h2-size:          16px;
+	--amcf-typo-h1-size:          24px;   /* page headings 22–26 */
+	--amcf-typo-h1-weight:        600;
+	--amcf-typo-h1-line:          1.25;
+	--amcf-typo-h2-size:          18px;   /* section headings 17–20 */
 	--amcf-typo-h2-weight:        600;
-	--amcf-typo-body-size:        14px;
+	--amcf-typo-h2-line:          1.3;
+	--amcf-typo-h3-size:          15px;   /* card headings 15–17 */
+	--amcf-typo-h3-weight:        600;
+	--amcf-typo-h3-line:          1.3;
+	--amcf-typo-body-size:        13px;   /* standard text 13–14 */
 	--amcf-typo-body-weight:      400;
-	--amcf-typo-label-size:       12px;
-	--amcf-typo-label-weight:     600;
+	--amcf-typo-body-line:        1.4;
+	--amcf-typo-label-size:       12px;   /* secondary labels */
+	--amcf-typo-label-weight:     500;
+	--amcf-typo-label-line:       1.3;
 	--amcf-typo-subtext-size:     12px;
 	--amcf-typo-subtext-weight:   400;
 	--amcf-typo-code-size:        12px;
+	--amcf-typo-button-size:      13px;
+	--amcf-typo-table-size:       13px;
+	--amcf-typo-telemetry-size:   28px;   /* KPI values 24–32 */
+	--amcf-typo-telemetry-weight: 600;
+	--amcf-typo-telemetry-line:   1.1;
 
 	/* ── Spacing scale ────────────────────────────────────────────── */
 	--amcf-space-1:  4px;
@@ -93,11 +105,19 @@
 	--amcf-space-8:  32px;
 	--amcf-space-10: 40px;
 
+	/* ── Control sizing ───────────────────────────────────────────── */
+	--amcf-control-height:        36px;
+	--amcf-control-height-touch:  44px;
+	--amcf-table-row-height:      40px;
+	--amcf-card-padding:          12px;
+	--amcf-grid-gap:              12px;
+
 	/* ── Border radius ────────────────────────────────────────────── */
 	--amcf-radius-sm:   2px;
 	--amcf-radius-md:   4px;
 	--amcf-radius-lg:   6px;
 	--amcf-radius-xl:   8px;
+	--amcf-radius-card: 10px;
 	--amcf-radius-pill: 999px;
 
 	/* ── Elevation / shadow (softer for light theme) ──────────────── */

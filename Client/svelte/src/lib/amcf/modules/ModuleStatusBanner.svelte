@@ -37,13 +37,13 @@
 </script>
 
 {#if visible}
-	<Alert.Root class={cls}>
-		<Icon class="h-4 w-4" />
+	<Alert.Root class="py-2 px-3 {cls}">
+		<Icon class="h-3.5 w-3.5" />
 		{#if bannerTitle}
-			<Alert.Title>{bannerTitle}</Alert.Title>
+			<Alert.Title class="text-[13px] font-semibold leading-tight">{bannerTitle}</Alert.Title>
 		{/if}
 		{#if bannerDesc}
-			<Alert.Description>{bannerDesc}</Alert.Description>
+			<Alert.Description class="text-[12px] leading-snug">{bannerDesc}</Alert.Description>
 		{/if}
 	</Alert.Root>
 {/if}

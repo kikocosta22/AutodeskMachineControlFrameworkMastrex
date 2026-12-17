@@ -22,15 +22,15 @@
 	} = $props();
 </script>
 
-<div class="w-full border rounded-md overflow-hidden">
-	<ScrollArea style="max-height: {maxHeight}">
+<div class="w-full border rounded-lg overflow-hidden min-h-0">
+	<ScrollArea class="amcf-card-scroll" style="max-height: {maxHeight}">
 		<Table.Root>
 			<Table.Header class="sticky top-0 bg-muted z-10">
-				<Table.Row>
+				<Table.Row class="h-9">
 					{#each headers as h}
 						<Table.Head
-							class="text-xs font-semibold uppercase tracking-wider whitespace-nowrap"
-							style={h.width ? `width: ${h.width}` : ''}
+							class="text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap px-2"
+							style="{h.width ? `width: ${h.width};` : ''} min-width: 4.5rem; max-width: 28rem;"
 						>
 							{h.text}
 						</Table.Head>
@@ -40,7 +40,7 @@
 			<Table.Body>
 				{#if entries.length === 0}
 					<Table.Row>
-						<Table.Cell colspan={headers.length} class="text-center py-8 text-muted-foreground text-sm">
+						<Table.Cell colspan={headers.length} class="text-center py-4 text-muted-foreground text-[13px]">
 							{emptyMessage}
 						</Table.Cell>
 					</Table.Row>
@@ -50,11 +50,11 @@
 							{@render rowSnippet(row)}
 						{:else}
 							<Table.Row
-								class={onRowClick ? 'cursor-pointer hover:bg-muted/50 transition-colors' : ''}
+								class="h-10 {onRowClick ? 'cursor-pointer hover:bg-muted/50 transition-colors' : ''}"
 								onclick={() => onRowClick?.(row)}
 							>
 								{#each headers as h}
-									<Table.Cell class="text-sm py-2">
+									<Table.Cell class="text-[13px] py-1.5 px-2 whitespace-nowrap tabular-nums" title={String(row[h.value] ?? '')}>
 										{row[h.value] ?? ''}
 									</Table.Cell>
 								{/each}

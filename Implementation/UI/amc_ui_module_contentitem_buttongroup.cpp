@@ -485,6 +485,8 @@ eUIModule_ContentButtonDistribution CUIModule_ContentButtonGroup::stringToButton
 		return eUIModule_ContentButtonDistribution::cbdEquallyDistributed;
 	if (sValue == "toolbar")
 		return eUIModule_ContentButtonDistribution::cbdToolbar;
+	if ((sValue == "wrap") || (sValue == "wrapping"))
+		return eUIModule_ContentButtonDistribution::cbdWrap;
 
 	throw ELibMCCustomException(LIBMC_ERROR_INVALIDBUTTONDISTRIBUTION, "invalid button distribution: " + sValue);
 }
@@ -505,6 +507,8 @@ std::string CUIModule_ContentButtonGroup::buttonDistributionToString(const eUIMo
 			return "equal";
 		case eUIModule_ContentButtonDistribution::cbdToolbar:
 			return "toolbar";
+		case eUIModule_ContentButtonDistribution::cbdWrap:
+			return "wrap";
 
 		default:
 			return "";

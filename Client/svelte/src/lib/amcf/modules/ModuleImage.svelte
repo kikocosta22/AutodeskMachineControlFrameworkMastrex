@@ -12,17 +12,17 @@
 		if (!uuid || !app) return '';
 		return app.getImageURL(uuid);
 	});
-	let maxheight = $derived.by(() => { poll.v; return module.maxheight || 400; });
+	let maxheight = $derived.by(() => { poll.v; return module.maxheight || 0; });
 	let aspectratio = $derived.by(() => { poll.v; return module.aspectratio || 'auto'; });
 </script>
 
 {#if visible && imageURL}
-	<div class="w-full flex justify-center">
+	<div class="w-full h-full min-h-0 flex justify-center items-center overflow-hidden">
 		<img
 			src={imageURL}
 			alt=""
-			class="object-contain max-w-full"
-			style="max-height: {maxheight}px; aspect-ratio: {aspectratio}"
+			class="object-contain max-w-full max-h-full w-auto h-auto"
+			style="{maxheight > 0 ? `max-height: ${maxheight}px;` : 'max-height: 100%;'} aspect-ratio: {aspectratio}"
 		/>
 	</div>
 {/if}

@@ -29,20 +29,29 @@
 			activeTab = tabs[0].uuid;
 		}
 	});
+
+	// Tab pane scrolls only when the active child requests scrollbars (lists/logs).
+	function tabNeedsScroll (tab: any): boolean {
+		return tab?.scrollbars === true || tab?.scrollbars === 1 || tab?.scrollbars === '1';
+	}
 </script>
 
 {#snippet tabsBody()}
-	<Tabs.Root bind:value={activeTab} class="flex flex-col h-full min-h-0 w-full">
-		<Tabs.List class="h-auto w-fit max-w-full flex-wrap justify-start gap-2 bg-transparent p-0 rounded-none">
+	<Tabs.Root bind:value={activeTab} class="flex flex-col h-full min-h-0 w-full min-w-0">
+		<Tabs.List class="h-auto min-h-9 w-full max-w-full flex flex-nowrap justify-start gap-1 bg-transparent p-0 rounded-none overflow-x-auto amcf-card-scroll shrink-0">
 			{#each tabs as tab (tab.uuid)}
 				<Tabs.Trigger
 					value={tab.uuid}
-					class="h-auto min-h-10 flex-none rounded-full border-border bg-secondary px-4 text-muted-foreground dark:text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground dark:data-[state=active]:border-primary"
+					class="h-9 min-h-9 flex-none rounded-lg border border-border bg-secondary px-3 text-[13px] font-medium text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground dark:data-[state=active]:border-primary whitespace-nowrap"
 				>{tab.caption || tab.name}</Tabs.Trigger>
 			{/each}
 		</Tabs.List>
 		{#each tabs as tab (tab.uuid)}
-			<Tabs.Content value={tab.uuid} class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden amcf-card-scroll flex flex-col pt-2">
+			<Tabs.Content
+				value={tab.uuid}
+				class="flex-1 min-h-0 min-w-0 flex flex-col pt-1.5
+					{tabNeedsScroll(tab) ? 'overflow-y-auto overflow-x-hidden amcf-card-scroll' : 'overflow-hidden'}"
+			>
 				<!-- Inactive tab content stays mounted (only hidden), so tell nested modules whether they are shown. -->
 				<DisplayScope active={activeTab === tab.uuid}>
 					<ModuleFactory module={tab} {app} />
@@ -54,16 +63,16 @@
 
 {#if visible && tabs.length > 0}
 	{#if isCard}
-		<Card.Root class="flex flex-col h-full min-h-0">
+		<Card.Root class="flex flex-col h-full min-h-0 min-w-0 rounded-[var(--amcf-radius-card)] py-3 gap-1.5 shadow-sm">
 			{#if title}
-				<Card.Header class="pb-1">
-					<Card.Title>{title}</Card.Title>
+				<Card.Header class="pb-0 px-3.5">
+					<Card.Title class="hmi-card-title">{title}</Card.Title>
 					{#if subtitle}
-						<Card.Description>{subtitle}</Card.Description>
+						<Card.Description class="text-[12px]">{subtitle}</Card.Description>
 					{/if}
 				</Card.Header>
 			{/if}
-			<Card.Content class="flex-1 min-h-0 overflow-hidden flex flex-col gap-2">
+			<Card.Content class="flex-1 min-h-0 overflow-hidden flex flex-col gap-1.5 px-3.5">
 				{@render tabsBody()}
 			</Card.Content>
 		</Card.Root>

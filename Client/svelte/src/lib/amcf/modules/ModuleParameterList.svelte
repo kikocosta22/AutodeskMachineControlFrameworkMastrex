@@ -239,8 +239,8 @@
 </script>
 
 {#if visible}
-	<div class="w-full min-h-0 flex-1 flex flex-col border rounded-md overflow-hidden">
-		<div class="flex items-center justify-end gap-1 px-2 py-1 border-b bg-muted/40">
+	<div class="w-full min-h-0 flex-1 flex flex-col border rounded-lg overflow-hidden">
+		<div class="flex items-center justify-end gap-1 px-2 py-0.5 border-b bg-muted/40 shrink-0">
 			{#if hasPreferences && (showOnlyFavorites || activeGroups.length > 0 || activeSystems.length > 0)}
 				<span class="mr-auto text-xs text-muted-foreground">
 					{#if showOnlyFavorites}Favorites only{/if}
@@ -406,7 +406,7 @@
 				<Table.Body>
 					{#if entries.length === 0}
 						<Table.Row>
-							<Table.Cell colspan={headers.length + (hasPreferences ? 1 : 0)} class="text-center py-8 text-muted-foreground text-sm">
+							<Table.Cell colspan={headers.length + (hasPreferences ? 1 : 0)} class="text-center py-4 text-muted-foreground text-[13px]">
 								{module.loadingtext || 'No parameters available.'}
 							</Table.Cell>
 						</Table.Row>
@@ -430,7 +430,7 @@
 								     vertical-only ScrollArea and hide the other columns. Pinned widths keep the ellipsis. -->
 								{#each headers as h (h.value)}
 									<Table.Cell
-										class="text-sm py-1.5 overflow-hidden text-ellipsis {colWidth(h) ? '' : 'whitespace-normal wrap-anywhere'}"
+										class="text-[13px] py-1 overflow-hidden text-ellipsis whitespace-nowrap tabular-nums"
 										style={colWidth(h) ? `width: ${colWidth(h)};` : ''}
 									>
 										{#if h.value === 'paramValue' && isEditable(row)}

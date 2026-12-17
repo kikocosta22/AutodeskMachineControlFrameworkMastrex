@@ -1702,50 +1702,60 @@
 	}
 	.layerview-toolbar {
 		position: absolute;
-		top: 8px;
-		left: 8px;
+		top: 6px;
+		left: 6px;
 		display: flex;
-		gap: 4px;
+		flex-wrap: wrap;
+		gap: 3px;
 		z-index: 10;
+		max-width: calc(100% - 120px);
 	}
 	.layerview-btn {
 		display: inline-flex;
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		gap: 3px;
-		width: 64px;
-		height: 56px;
-		padding: 6px 4px;
+		gap: 1px;
+		width: 44px;
+		min-width: 44px;
+		height: 44px;
+		padding: 4px 2px;
 		border: none;
-		border-radius: 4px;
-		background: rgba(0, 0, 0, 0.65);
+		border-radius: 6px;
+		background: rgba(0, 0, 0, 0.62);
 		color: white;
-		font-size: 11px;
+		font-size: 9px;
+		line-height: 1.05;
 		cursor: pointer;
-		transition: background-color 0.2s;
+		transition: background-color 0.15s;
 	}
-	/* Two-word captions such as "Zoom to Platform" wrap onto two centered lines. */
+	/* Captions stay for accessibility; tooltips carry the full label. */
 	.layerview-btn span {
-		line-height: 1.15;
+		line-height: 1.05;
 		text-align: center;
+		max-width: 100%;
+		overflow: hidden;
+		display: -webkit-box;
+		line-clamp: 2;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
 	}
 	.layerview-btn:hover {
 		background-color: rgba(0, 0, 0, 0.85);
 	}
 	.layerview-btn[aria-pressed='true'] {
-		background-color: var(--primary, #2563eb);
+		background-color: var(--primary, #d83120);
 		box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.65);
 	}
 	.layerview-label {
 		position: absolute;
-		/* Below the toolbar (top 8px + 56px buttons). */
-		top: 72px;
-		left: 8px;
+		/* Below the compact toolbar (top 6px + 44px buttons). */
+		top: 56px;
+		left: 6px;
 		max-width: calc(100% - 56px);
-		padding: 4px 10px;
+		padding: 3px 8px;
 		border-radius: 4px;
-		background: rgba(0, 0, 0, 0.65);
+		background: rgba(0, 0, 0, 0.62);
 		color: white;
 		font-size: 11px;
 		font-variant-numeric: tabular-nums;

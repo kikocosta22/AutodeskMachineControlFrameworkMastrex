@@ -60,6 +60,7 @@ namespace AMC {
 		cbdCentered = 2,
 		cbdEquallyDistributed = 3,
 		cbdToolbar = 4,
+		cbdWrap = 5,
 	};
 
 

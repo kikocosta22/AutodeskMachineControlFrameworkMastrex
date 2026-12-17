@@ -15,7 +15,7 @@
  * Mastrex operator console (charcoal surfaces, Mastrex red, Poppins).
  */
 :root {
-  --radius: 0.75rem;
+  --radius: 0.625rem; /* ~10px industrial cards */
 
   /* Surfaces */
   --background: oklch(0.975 0.002 250);      /* ~#F7F8FA */
@@ -195,6 +195,20 @@
   --color-brand-deep: var(--brand-deep);
   --font-sans: "Poppins", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --font-mono: "Cascadia Code", "Fira Code", Consolas, monospace;
+
+  /* HMI density aliases wired to core tokens */
+  --hmi-text-page: var(--amcf-typo-h1-size);
+  --hmi-text-section: var(--amcf-typo-h2-size);
+  --hmi-text-card: var(--amcf-typo-h3-size);
+  --hmi-text-body: var(--amcf-typo-body-size);
+  --hmi-text-label: var(--amcf-typo-label-size);
+  --hmi-text-button: var(--amcf-typo-button-size);
+  --hmi-text-table: var(--amcf-typo-table-size);
+  --hmi-text-telemetry: var(--amcf-typo-telemetry-size);
+  --hmi-control-h: var(--amcf-control-height);
+  --hmi-control-touch: var(--amcf-control-height-touch);
+  --hmi-card-pad: var(--amcf-card-padding);
+  --hmi-gap: var(--amcf-grid-gap);
 }
 
 @layer base {
@@ -202,20 +216,58 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-background text-foreground font-sans text-[13px] leading-snug;
   }
 }
 
-/* Soft, thin scrollbars for page/card surfaces — avoid loud nested white bars. */
+/* Compact industrial typography helpers */
+.hmi-page-title {
+  font-size: var(--hmi-text-page);
+  font-weight: 600;
+  line-height: var(--amcf-typo-h1-line);
+  letter-spacing: -0.01em;
+}
+.hmi-section-title {
+  font-size: var(--hmi-text-section);
+  font-weight: 600;
+  line-height: var(--amcf-typo-h2-line);
+}
+.hmi-card-title {
+  font-size: var(--hmi-text-card);
+  font-weight: 600;
+  line-height: var(--amcf-typo-h3-line);
+}
+.hmi-label {
+  font-size: var(--hmi-text-label);
+  font-weight: 500;
+  line-height: var(--amcf-typo-label-line);
+  color: var(--muted-foreground);
+}
+.hmi-telemetry {
+  font-size: clamp(22px, 1.8vw, var(--hmi-text-telemetry));
+  font-weight: var(--amcf-typo-telemetry-weight);
+  line-height: var(--amcf-typo-telemetry-line);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.hmi-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Theme-aware compact scrollbars.
+ * Apply .amcf-page-scroll / .amcf-card-scroll only where scrolling is intentional
+ * (logs, tables, build lists). Do not nest both on the same content path.
+ */
 .amcf-page-scroll,
 .amcf-card-scroll {
   scrollbar-width: thin;
-  scrollbar-color: color-mix(in oklab, var(--muted-foreground) 35%, transparent) transparent;
+  scrollbar-color: color-mix(in oklab, var(--muted-foreground) 40%, transparent) transparent;
 }
 .amcf-page-scroll::-webkit-scrollbar,
 .amcf-card-scroll::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 .amcf-page-scroll::-webkit-scrollbar-track,
 .amcf-card-scroll::-webkit-scrollbar-track {
@@ -223,13 +275,17 @@
 }
 .amcf-page-scroll::-webkit-scrollbar-thumb,
 .amcf-card-scroll::-webkit-scrollbar-thumb {
-  background: color-mix(in oklab, var(--muted-foreground) 35%, transparent);
+  background: color-mix(in oklab, var(--muted-foreground) 40%, transparent);
   border-radius: 999px;
   border: 2px solid transparent;
   background-clip: content-box;
 }
 .amcf-page-scroll::-webkit-scrollbar-thumb:hover,
 .amcf-card-scroll::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in oklab, var(--muted-foreground) 55%, transparent);
+  background: color-mix(in oklab, var(--muted-foreground) 60%, transparent);
   background-clip: content-box;
+}
+.dark .amcf-page-scroll,
+.dark .amcf-card-scroll {
+  scrollbar-color: color-mix(in oklab, var(--muted-foreground) 45%, transparent) transparent;
 }

@@ -292,32 +292,32 @@
 <!-- Main Application -->
 {:else if status === 'ready'}
 	{#snippet railIcon(item: any, active: boolean)}
-		<MdiIcon icon={item.icon} class="h-6 w-6 {active ? '' : 'opacity-90'}" />
+		<MdiIcon icon={item.icon} class="h-5 w-5 {active ? '' : 'opacity-90'}" />
 	{/snippet}
 
 	<!-- Header: brand | machine status | actions -->
-	<header class="grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-3 sm:px-6 lg:px-8 py-2.5 shrink-0 bg-background text-foreground">
+	<header class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:px-5 lg:px-6 py-1.5 shrink-0 bg-background text-foreground border-b border-border/60">
 		<div class="flex items-center gap-2 justify-self-start min-w-0">
 			{#if !isLargeScreen}
-				<button class="grid place-items-center h-10 w-10 rounded-full bg-secondary text-foreground/85 hover:text-foreground" onclick={toggleSidebar} aria-label="Open menu">
-					<Menu class="h-5 w-5" />
+				<button class="grid place-items-center h-9 w-9 rounded-lg bg-secondary text-foreground/85 hover:text-foreground" onclick={toggleSidebar} aria-label="Open menu">
+					<Menu class="h-4.5 w-4.5" />
 				</button>
 			{/if}
 			<button
-				class="rounded-[10px] bg-white px-2 py-1 hover:brightness-95 transition"
+				class="rounded-lg bg-white px-2 py-0.5 hover:brightness-95 transition"
 				onclick={() => app.changePage(app.AppDefinition.MainPage)}
 				aria-label={appName}
 			>
 				{#if toolbarLogoUUID}
-					<img src={app.getImageURL(toolbarLogoUUID)} alt={appName} class="h-6 sm:h-7 max-w-[160px] object-contain" />
+					<img src={app.getImageURL(toolbarLogoUUID)} alt={appName} class="h-5 sm:h-6 max-w-[140px] object-contain" />
 				{:else}
-					<span class="text-sm font-semibold text-neutral-900">{appName}</span>
+					<span class="text-[13px] font-semibold text-neutral-900">{appName}</span>
 				{/if}
 			</button>
 		</div>
 
-		<div class="hidden sm:flex items-center justify-center gap-2 justify-self-center min-w-0 text-sm" aria-live="polite">
-			<Wifi class="h-4 w-4 opacity-90 shrink-0" />
+		<div class="hidden sm:flex items-center justify-center gap-1.5 justify-self-center min-w-0 text-[13px]" aria-live="polite">
+			<Wifi class="h-3.5 w-3.5 opacity-90 shrink-0" />
 			<strong class="font-medium tracking-wide truncate">{appName}</strong>
 			<span class="text-success whitespace-nowrap">&bull; Online</span>
 			{#if userLogin}
@@ -325,20 +325,20 @@
 			{/if}
 		</div>
 
-		<div class="flex items-center gap-2 sm:gap-2.5 justify-self-end">
+		<div class="flex items-center gap-1.5 justify-self-end">
 			<Tooltip.Root>
 				<Tooltip.Trigger>
 					{#snippet child({ props })}
 						<button
 							{...props}
-							class="grid place-items-center h-10 w-10 rounded-full bg-secondary text-foreground/85 hover:text-foreground hover:bg-accent transition-colors"
+							class="grid place-items-center h-9 w-9 rounded-lg bg-secondary text-foreground/85 hover:text-foreground hover:bg-accent transition-colors"
 							onclick={handleToggleDarkMode}
 							aria-label={theme.dark ? 'Switch to light mode' : 'Switch to dark mode'}
 						>
 							{#if theme.dark}
-								<Sun class="h-[18px] w-[18px]" />
+								<Sun class="h-4 w-4" />
 							{:else}
-								<Moon class="h-[18px] w-[18px]" />
+								<Moon class="h-4 w-4" />
 							{/if}
 						</button>
 					{/snippet}
@@ -352,14 +352,14 @@
 						{#snippet child({ props })}
 							<button
 								{...props}
-								class="grid place-items-center h-10 w-10 rounded-full bg-secondary text-foreground/85 hover:text-foreground hover:bg-accent transition-colors"
+								class="grid place-items-center h-9 w-9 rounded-lg bg-secondary text-foreground/85 hover:text-foreground hover:bg-accent transition-colors"
 								onclick={() => toolbarClick(item)}
 								aria-label={item.caption}
 							>
 								{#if item.icon}
-									<MdiIcon icon={item.icon} class="h-[18px] w-[18px]" />
+									<MdiIcon icon={item.icon} class="h-4 w-4" />
 								{:else}
-									<span class="text-xs">{item.caption}</span>
+									<span class="text-[11px]">{item.caption}</span>
 								{/if}
 							</button>
 						{/snippet}
@@ -409,25 +409,25 @@
 	<div class="flex flex-1 min-h-0">
 		{#if isLargeScreen}
 			<nav
-				class="shrink-0 flex flex-col min-h-0 overflow-y-auto overflow-x-hidden py-3 transition-[width] duration-200 ease-out
-					{railExpanded ? 'w-[17.5rem] px-3 gap-1' : 'w-[5.25rem] items-center px-2 gap-[clamp(6px,1.1vh,12px)]'}"
-				style="--mx-nav: clamp(48px, 3.8vw, 56px)"
+				class="shrink-0 flex flex-col min-h-0 overflow-y-auto overflow-x-hidden amcf-card-scroll py-2 transition-[width] duration-200 ease-out
+					{railExpanded ? 'w-[14.5rem] px-2 gap-0.5' : 'w-[4.25rem] items-center px-1.5 gap-1'}"
+				style="--mx-nav: 44px"
 				aria-label="Primary"
 			>
 				{#each menuItems as item (item.uuid)}
 					{@const active = isMenuActive(item)}
 					{#if railExpanded}
 						<button
-							class="flex items-center gap-3 px-3 py-2.5 text-left rounded-2xl transition-colors shrink-0
-								{active ? 'bg-gradient-to-b from-brand-bright to-brand-deep text-white shadow-sm' : 'text-sidebar-foreground hover:text-foreground hover:bg-secondary/80'}"
+							class="flex items-center gap-2.5 px-2.5 py-1.5 text-left rounded-lg transition-colors shrink-0
+								{active ? 'bg-primary text-primary-foreground shadow-sm' : 'text-sidebar-foreground hover:text-foreground hover:bg-secondary/80'}"
 							onclick={() => menuClick(item)}
 							aria-current={active ? 'page' : undefined}
 						>
-							<div class="shrink-0 grid place-items-center h-7 w-7">{@render railIcon(item, active)}</div>
+							<div class="shrink-0 grid place-items-center h-6 w-6">{@render railIcon(item, active)}</div>
 							<div class="min-w-0 flex-1">
 								<div class="text-[13px] font-medium leading-tight truncate">{item.caption}</div>
 								{#if item.description}
-									<div class="text-[11px] leading-snug mt-0.5 line-clamp-2 {active ? 'text-white/75' : 'text-muted-foreground'}">{item.description}</div>
+									<div class="text-[11px] leading-snug mt-0.5 line-clamp-1 {active ? 'text-primary-foreground/75' : 'text-muted-foreground'}">{item.description}</div>
 								{/if}
 							</div>
 						</button>
@@ -437,8 +437,8 @@
 								{#snippet child({ props })}
 									<button
 										{...props}
-										class="grid place-items-center shrink-0 rounded-2xl transition-colors
-											{active ? 'bg-gradient-to-b from-brand-bright to-brand-deep text-white shadow-sm' : 'text-sidebar-foreground hover:text-foreground hover:bg-secondary/80'}"
+										class="grid place-items-center shrink-0 rounded-lg transition-colors
+											{active ? 'bg-primary text-primary-foreground shadow-sm' : 'text-sidebar-foreground hover:text-foreground hover:bg-secondary/80'}"
 										style="width: var(--mx-nav); height: var(--mx-nav)"
 										onclick={() => menuClick(item)}
 										aria-label={item.caption}
@@ -460,33 +460,33 @@
 
 				<div class="flex-1 min-h-2"></div>
 				<button
-					class="grid place-items-center shrink-0 h-10 w-10 rounded-full text-sidebar-foreground hover:text-foreground hover:bg-secondary transition-colors {railExpanded ? 'self-end mb-1' : 'mb-1'}"
+					class="grid place-items-center shrink-0 h-9 w-9 rounded-lg text-sidebar-foreground hover:text-foreground hover:bg-secondary transition-colors {railExpanded ? 'self-end mb-0.5' : 'mb-0.5'}"
 					onclick={toggleSidebar}
 					aria-label={railExpanded ? 'Collapse menu' : 'Expand menu'}
 					title={railExpanded ? 'Collapse menu' : 'Expand menu'}
 				>
 					{#if railExpanded}
-						<PanelLeftClose class="h-5 w-5" />
+						<PanelLeftClose class="h-4 w-4" />
 					{:else}
-						<PanelLeftOpen class="h-5 w-5" />
+						<PanelLeftOpen class="h-4 w-4" />
 					{/if}
 				</button>
 			</nav>
 		{/if}
 
-		<!-- Page content -->
+		<!-- Page content: single full-height grid pages do not page-scroll;
+		     multi-module pages may scroll the workspace only. -->
 		<main class="flex-1 min-w-0 min-h-0 relative">
 			{#each pages as page (page.name)}
 				{#if poll.v >= 0 && app.pageIsActive(page)}
-					<!-- A lone top-level module (typically a grid) fills the page; several are
-					     stacked at their natural height and the page scrolls (issue #28).
-					     The lone module's wrapper is a flex column, so a module sized with
-					     flex-1 (logs) is confined to the page and scrolls itself. -->
 					{@const modules = page.modules || []}
 					{@const fillsPage = modules.length === 1}
-					<div class="absolute top-1 bottom-3 left-2 right-2 lg:left-0 lg:right-5 overflow-y-auto overflow-x-hidden flex flex-col gap-3 amcf-page-scroll">
+					<div
+						class="absolute inset-0 lg:right-3 p-1.5 lg:pl-0 lg:pr-2 flex flex-col gap-2
+							{fillsPage ? 'overflow-hidden' : 'overflow-y-auto overflow-x-hidden amcf-page-scroll'}"
+					>
 						{#each modules as mod (mod.uuid)}
-							<div class={fillsPage ? 'flex-1 min-h-0 flex flex-col' : 'shrink-0'}>
+							<div class={fillsPage ? 'flex-1 min-h-0 min-w-0 flex flex-col' : 'shrink-0'}>
 								<ModuleFactory module={mod} {app} />
 							</div>
 						{/each}
@@ -520,14 +520,14 @@
 	<!-- Snackbar -->
 	<Snackbar {app} />
 
-	<!-- Footer: current area | copyright -->
-	<footer class="flex items-center justify-between gap-4 border-t border-border bg-panel text-foreground px-4 sm:px-6 lg:px-8 py-1.5 shrink-0">
-		<div class="min-w-0 flex-1">
-			<strong class="block text-xs font-semibold truncate">{activeMenuItem?.caption || appName}</strong>
-			<p class="text-xs text-muted-foreground truncate">{activeMenuItem?.description || 'Ready'}</p>
+	<!-- Compact industrial status bar -->
+	<footer class="flex items-center justify-between gap-3 border-t border-border bg-panel text-foreground px-3 sm:px-5 lg:px-6 py-1 shrink-0 h-8">
+		<div class="min-w-0 flex-1 flex items-baseline gap-2">
+			<strong class="text-[12px] font-semibold truncate">{activeMenuItem?.caption || appName}</strong>
+			<span class="text-[11px] text-muted-foreground truncate hidden sm:inline">{activeMenuItem?.description || 'Ready'}</span>
 		</div>
 		{#if copyright}
-			<div class="text-xs text-muted-foreground shrink-0">&copy; {copyright}</div>
+			<div class="text-[11px] text-muted-foreground shrink-0">&copy; {copyright}</div>
 		{/if}
 	</footer>
 

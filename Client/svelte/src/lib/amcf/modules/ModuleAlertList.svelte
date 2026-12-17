@@ -58,7 +58,7 @@
 				<Table.Body>
 					{#if entries.length === 0}
 						<Table.Row>
-							<Table.Cell colspan={4} class="text-center py-8 text-muted-foreground text-sm">
+							<Table.Cell colspan={4} class="text-center py-4 text-muted-foreground text-[13px]">
 								No alerts.
 							</Table.Cell>
 						</Table.Row>

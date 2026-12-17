@@ -112,31 +112,34 @@
 </script>
 
 {#if visible}
-	<div class="flex flex-col w-full min-w-0">
+	<div class="flex flex-col w-full min-w-0 gap-0.5">
 		{#if title}
-			<div class="text-xs font-semibold text-muted-foreground mb-1">{title}</div>
+			<div class="hmi-label mb-0.5">{title}</div>
 		{/if}
-		<div class="flex flex-col">
+		<div class="flex flex-col min-w-0">
 			{#if rows.length === 0}
-				<div class="text-sm text-muted-foreground py-2">{module.loadingtext || 'No status available.'}</div>
+				<div class="text-[13px] text-muted-foreground py-1.5">{module.loadingtext || 'No status available.'}</div>
 			{:else}
 				{#each rows as row, index (`${index}:${row.label}`)}
 					{#if !row.label}
 						{@const reading = renderReading(row)}
 						<div class="py-0.5 leading-none">
-							<span class="text-[clamp(20px,1.9vw,26px)] font-semibold tracking-tight tabular-nums" style={reading.style}>{reading.value || '—'}</span>
+							<span class="hmi-telemetry" style={reading.style}>{reading.value || '—'}</span>
 							{#if reading.unit}
-								<span class="text-[clamp(11px,1vw,13px)] font-medium text-muted-foreground ml-1">{reading.unit}</span>
+								<span class="text-[12px] font-medium text-muted-foreground ml-1">{reading.unit}</span>
 							{/if}
 						</div>
 					{:else}
 					{@const r = renderRow(row)}
-					<div class="flex items-center gap-2 py-1 border-b last:border-b-0 border-border/50">
-						<span class="flex-1 text-[13px] text-muted-foreground truncate">{row.label}</span>
+					<div class="flex items-start gap-2 py-0.5 border-b last:border-b-0 border-border/40 min-h-[28px]">
+						<span class="flex-1 text-[12px] text-muted-foreground leading-snug pt-0.5 min-w-0">{row.label}</span>
 						{#if r.pill}
-							<span class="inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums shrink-0" style={r.style}>{r.text}</span>
+							<span class="inline-block rounded-md px-1.5 py-0.5 text-[11px] font-semibold tabular-nums shrink-0 max-w-[60%] truncate" style={r.style} title={r.text}>{r.text}</span>
 						{:else}
-							<span class="text-[13px] tabular-nums shrink-0 text-right max-w-[55%] truncate">{r.text}</span>
+							<span
+								class="text-[13px] tabular-nums shrink-0 text-right max-w-[60%] leading-snug whitespace-pre-wrap break-words"
+								title={r.text}
+							>{r.text}</span>
 						{/if}
 					</div>
 					{/if}

@@ -77,11 +77,11 @@
 </script>
 
 {#if visible}
-	<div class="w-full">
+	<div class="w-full shrink-0">
 		<div
 			role="button"
 			tabindex="0"
-			class="relative border-2 border-dashed rounded-lg p-8 text-center transition-colors cursor-pointer
+			class="relative border border-dashed rounded-lg px-3 py-2.5 text-center transition-colors cursor-pointer
 				{dragOver ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'}"
 			ondrop={onDrop}
 			ondragover={onDragOver}
@@ -98,27 +98,27 @@
 			/>
 
 			{#if uploading}
-				<div class="flex flex-col items-center gap-3">
-					<div class="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full"></div>
-					<p class="text-sm text-muted-foreground">{statusMessage}</p>
+				<div class="flex flex-col items-center gap-1.5">
+					<div class="animate-spin h-5 w-5 border-2 border-primary border-t-transparent rounded-full"></div>
+					<p class="text-[12px] text-muted-foreground truncate max-w-full">{statusMessage}</p>
 					<div class="w-full max-w-xs">
-						<div class="h-2 w-full overflow-hidden rounded-full bg-muted">
+						<div class="h-1.5 w-full overflow-hidden rounded-full bg-muted">
 							<div
 								class="h-full rounded-full bg-primary transition-all duration-150"
 								style={`width: ${Math.max(0, Math.min(100, uploadProgress))}%`}
 							></div>
 						</div>
-						<p class="mt-1 text-center text-xs text-muted-foreground">
+						<p class="mt-0.5 text-center text-[11px] text-muted-foreground tabular-nums">
 							{Math.round(uploadProgress)}%
 						</p>
 					</div>
 				</div>
 			{:else}
-				<div class="flex flex-col items-center gap-2">
-					<Upload class="h-8 w-8 text-muted-foreground" />
-					<p class="text-sm text-muted-foreground">{caption}</p>
+				<div class="flex items-center justify-center gap-2">
+					<Upload class="h-4 w-4 text-muted-foreground shrink-0" />
+					<p class="text-[12px] text-muted-foreground truncate">{caption}</p>
 					{#if statusMessage}
-						<p class="text-xs text-green-600">{statusMessage}</p>
+						<p class="text-[11px] text-success truncate">{statusMessage}</p>
 					{/if}
 				</div>
 			{/if}

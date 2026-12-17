@@ -63,6 +63,12 @@ export default class AMCApplicationModule_ButtonGroup extends Common.AMCApplicat
 				this.buttoncssstyle += "min-width: calc(" + (100.0 / buttoncount) + "% - 10px);";
 			this.cssstyle += "text-align: center;";
 		}
+		// Wrapping control grids (valves / axis actions) — Svelte lays out with CSS grid;
+		// do not force per-button min-widths that cause horizontal overflow.
+		if (buttondistribution === "wrap" || buttondistribution === "wrapping") {
+			this.cssstyle += "text-align: left;";
+			this.buttoncssstyle = "";
+		}
 	}
 
 

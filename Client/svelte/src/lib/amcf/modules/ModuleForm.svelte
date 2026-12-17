@@ -101,17 +101,17 @@
 {#snippet formField(entity: any)}
 	<!-- edit -->
 	{#if entity.type === 'edit'}
-		<div class="grid grid-cols-[140px_1fr] items-center gap-2">
-			<Label class="text-sm text-muted-foreground">{entity.caption}</Label>
-			<div class="flex items-center gap-1">
+		<div class="grid grid-cols-[minmax(7rem,9.5rem)_1fr] items-center gap-2 min-w-0">
+			<Label class="text-[12px] text-muted-foreground leading-snug">{entity.caption}</Label>
+			<div class="flex items-center gap-1 min-w-0">
 				{#if d(entity).prefix}
-					<span class="text-xs text-muted-foreground">{d(entity).prefix}</span>
+					<span class="text-[11px] text-muted-foreground shrink-0">{d(entity).prefix}</span>
 				{/if}
 				<Input
 					value={d(entity).value || ''}
 					disabled={d(entity).disabled}
 					readonly={d(entity).readonly}
-					class="h-8 text-sm"
+					class="h-9 min-h-9 text-[13px] tabular-nums min-w-0"
 					onblur={() => onEditBlur(entity)}
 					onkeydown={(e: KeyboardEvent) => onEditEnter(entity, e)}
 					oninput={(e: Event) => { setValue(entity, (e.target as HTMLInputElement).value); }}
