@@ -15,10 +15,14 @@
 	// "equal" shares width among visible buttons; "wrap" lays out a wrapping control grid
 	// for valves/axes so panels never need horizontal scroll.
 	let isEqual = $derived.by(() => { poll.v; return module.buttondistribution === 'equal'; });
+	// Prefer explicit wrap; also wrap equal groups with many buttons so Machine Control
+	// never needs a server-side "wrap" distribution (DevPackage servers may not support it).
 	let isWrap = $derived.by(() => {
 		poll.v;
 		const d = module.buttondistribution;
-		return d === 'wrap' || d === 'wrapping';
+		if (d === 'wrap' || d === 'wrapping') return true;
+		if (d === 'equal' && buttons.length >= 4) return true;
+		return false;
 	});
 	// Prevent double-clicks from queuing a second PLC command while the first is still running
 	// (that used to show a false "PLC is busy" error while the machine was already moving).
