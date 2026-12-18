@@ -138,19 +138,19 @@
 						{@const r = renderRow(row)}
 						<!-- iOS Settings-style row: label left, status right, aligned pills -->
 						<div
-							class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 min-h-[28px] px-0.5
+							class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1.5 min-h-[22px] px-0.5
 								border-b border-border/30 last:border-b-0"
 						>
-							<span class="text-[12px] text-muted-foreground leading-none truncate">{row.label}</span>
+							<span class="text-[11px] text-muted-foreground leading-none truncate">{row.label}</span>
 							{#if r.pill}
 								<span
-									class="inline-flex items-center justify-center rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums shrink-0 max-w-[9rem] truncate"
+									class="inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums shrink-0 max-w-[8.5rem] truncate"
 									style={r.style}
 									title={r.text}
 								>{r.text}</span>
 							{:else}
 								<span
-									class="text-[12px] tabular-nums text-right leading-none truncate max-w-[9rem]"
+									class="text-[11px] tabular-nums text-right leading-none truncate max-w-[8.5rem]"
 									title={r.text}
 								>{r.text}</span>
 							{/if}
