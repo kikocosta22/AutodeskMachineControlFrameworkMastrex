@@ -13,12 +13,11 @@
 			module.cardstyle === 'tinted';
 	});
 	let isGroupbox = $derived.by(() => { poll.v; return module.cardstyle === 'groupbox'; });
-	// "outlined" = telemetry tile; "tinted" = brand accent card (use sparingly).
 	let cardClass = $derived.by(() => {
 		poll.v;
-		if (module.cardstyle === 'outlined') return 'bg-tile text-tile-foreground border-0 shadow-none py-2.5 gap-1';
-		if (module.cardstyle === 'tinted') return 'bg-gradient-to-br from-brand-bright to-brand-deep text-white border-0 shadow-none py-2.5 gap-1';
-		if (module.cardstyle === 'elevated') return 'py-3 gap-1.5 shadow-sm';
+		if (module.cardstyle === 'outlined') return 'bg-tile text-tile-foreground border-0 shadow-none py-2 gap-1';
+		if (module.cardstyle === 'tinted') return 'bg-gradient-to-br from-brand-bright to-brand-deep text-white border-0 shadow-none py-2 gap-1';
+		if (module.cardstyle === 'elevated') return 'py-2.5 gap-1 shadow-sm';
 		return '';
 	});
 	let cardStyle = $derived.by(() => {
@@ -31,18 +30,15 @@
 	let subtitle = $derived.by(() => { poll.v; return module.subtitle || ''; });
 	let visible = $derived.by(() => { poll.v; return module.visible !== false; });
 	let modules = $derived.by(() => { poll.v; return [...(module.modules || [])]; });
-	// Grid cells with scrollbars=1 own the scroll. Cards must not nest another scrollbar.
-	let inScrollableGridCell = $derived.by(() => {
+	// Only scroll when the grid/content explicitly requests it. Soft-scrolling every
+	// card produced nested scrollbars and clipped operational controls at 100% zoom.
+	let wantsScroll = $derived.by(() => {
 		poll.v;
 		return module.scrollbars === true || module.scrollbars === 1 || module.scrollbars === '1';
 	});
-	// Parent scrollable grid cells own scrolling. Otherwise cards may soft-scroll
-	// so multi-row status lists (Connectivity / Safety / Axes) stay reachable at 100% zoom.
-	let bodyOverflow = $derived.by(() => {
-		poll.v;
-		if (inScrollableGridCell) return 'overflow-hidden';
-		return 'overflow-y-auto overflow-x-hidden amcf-card-scroll';
-	});
+	let bodyOverflow = $derived(wantsScroll
+		? 'overflow-y-auto overflow-x-hidden amcf-card-scroll'
+		: 'overflow-hidden');
 </script>
 
 {#if visible && isGroupbox}
@@ -62,15 +58,14 @@
 {:else if visible && isCard}
 	<Card.Root class="flex flex-col h-full min-h-0 min-w-0 rounded-[var(--amcf-radius-card)] {cardClass}" style={cardStyle}>
 		{#if title}
-			<Card.Header class="pb-0 {isCompactCard ? 'px-3' : 'px-3.5'}">
+			<Card.Header class="pb-0 shrink-0 {isCompactCard ? 'px-2.5' : 'px-3'}">
 				<Card.Title class={isCompactCard ? 'hmi-label !font-medium' : 'hmi-card-title'}>{title}</Card.Title>
 				{#if subtitle}
 					<Card.Description class="text-[12px] leading-snug">{subtitle}</Card.Description>
 				{/if}
 			</Card.Header>
 		{/if}
-		<!-- Never justify-end: it pushed multi-row status lists off-screen (Connectivity only showed last row). -->
-		<Card.Content class="flex-1 min-h-0 min-w-0 {bodyOverflow} flex flex-col gap-1.5 justify-start {isCompactCard ? 'px-3' : 'px-3.5'}">
+		<Card.Content class="flex-1 min-h-0 min-w-0 {bodyOverflow} flex flex-col gap-1 justify-start {isCompactCard ? 'px-2.5' : 'px-3'}">
 			{#each modules as child (child.uuid)}
 				<ModuleFactory module={child} {app} />
 			{/each}
@@ -79,12 +74,12 @@
 {:else if visible}
 	<div class="flex flex-col h-full w-full min-h-0 min-w-0 gap-1">
 		{#if title}
-			<h3 class="hmi-section-title text-foreground px-0.5">{title}</h3>
+			<h3 class="hmi-section-title text-foreground px-0.5 shrink-0">{title}</h3>
 		{/if}
 		{#if subtitle}
-			<p class="hmi-label px-0.5">{subtitle}</p>
+			<p class="hmi-label px-0.5 shrink-0">{subtitle}</p>
 		{/if}
-		<div class="flex-1 min-h-0 min-w-0 flex flex-col gap-1.5 w-full overflow-hidden">
+		<div class="flex-1 min-h-0 min-w-0 flex flex-col gap-1 w-full {bodyOverflow}">
 			{#each modules as child (child.uuid)}
 				<ModuleFactory module={child} {app} />
 			{/each}

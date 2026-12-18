@@ -112,7 +112,7 @@
 </script>
 
 {#if visible}
-	<div class="flex flex-col w-full min-w-0 gap-0.5">
+	<div class="flex flex-col w-full min-w-0 gap-0.5 shrink-0">
 		{#if title}
 			<div class="hmi-label mb-0.5">{title}</div>
 		{/if}
@@ -131,8 +131,8 @@
 						</div>
 					{:else}
 					{@const r = renderRow(row)}
-					<div class="flex items-start gap-2 py-0 border-b last:border-b-0 border-border/40 min-h-[24px]">
-						<span class="flex-1 text-[12px] text-muted-foreground leading-snug pt-0.5 min-w-0">{row.label}</span>
+					<div class="flex items-center gap-2 py-0 border-b last:border-b-0 border-border/40 min-h-[22px]">
+						<span class="flex-1 text-[12px] text-muted-foreground leading-none min-w-0 truncate">{row.label}</span>
 						{#if r.pill}
 							<span class="inline-block rounded-md px-1.5 py-0.5 text-[11px] font-semibold tabular-nums shrink-0 max-w-[60%] truncate" style={r.style} title={r.text}>{r.text}</span>
 						{:else}

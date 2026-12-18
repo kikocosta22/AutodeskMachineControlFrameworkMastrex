@@ -37,13 +37,13 @@
 </script>
 
 {#if visible}
-	<Alert.Root class="py-2 px-3 {cls}">
-		<Icon class="h-3.5 w-3.5" />
+	<Alert.Root class="py-1.5 px-2.5 gap-1 {cls} overflow-hidden shrink-0">
+		<Icon class="h-3.5 w-3.5 shrink-0" />
 		{#if bannerTitle}
-			<Alert.Title class="text-[13px] font-semibold leading-tight">{bannerTitle}</Alert.Title>
+			<Alert.Title class="text-[12px] font-semibold leading-tight truncate">{bannerTitle}</Alert.Title>
 		{/if}
 		{#if bannerDesc}
-			<Alert.Description class="text-[12px] leading-snug">{bannerDesc}</Alert.Description>
+			<Alert.Description class="text-[11px] leading-snug line-clamp-2">{bannerDesc}</Alert.Description>
 		{/if}
 	</Alert.Root>
 {/if}

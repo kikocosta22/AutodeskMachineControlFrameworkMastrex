@@ -17,13 +17,13 @@
 </script>
 
 {#if visible && imageURL}
-	<!-- Fill the card; object-contain keeps the full machine visible (no crop). -->
-	<div class="w-full flex-1 min-h-0 flex justify-center items-center overflow-hidden">
+	<!-- Fill remaining card height; object-contain shows the whole machine (no crop). -->
+	<div class="w-full flex-1 min-h-0 min-w-0 flex justify-center items-center overflow-hidden">
 		<img
 			src={imageURL}
 			alt=""
-			class="object-contain max-w-full max-h-full w-full h-full"
-			style="{maxheight > 0 ? `max-height: ${maxheight}px;` : ''}{aspectratio ? ` aspect-ratio: ${aspectratio};` : ''}"
+			class="object-contain max-w-full max-h-full"
+			style="width: auto; height: auto; {maxheight > 0 ? `max-height: ${maxheight}px;` : 'max-height: 100%;'}{aspectratio ? ` aspect-ratio: ${aspectratio};` : ''}"
 		/>
 	</div>
 {/if}

@@ -12,22 +12,18 @@
 	let buttoncssstyle = $derived.by(() => { poll.v; return module.buttoncssstyle || ''; });
 	let buttons = $derived.by(() => { poll.v; return [...(module.buttons || [])].filter((btn: any) => btn.visible !== false); });
 	let isToolbar = $derived.by(() => { poll.v; return module.buttondistribution === 'toolbar'; });
-	// "equal" shares width among visible buttons; "wrap" lays out a wrapping control grid
-	// for valves/axes so panels never need horizontal scroll.
 	let isEqual = $derived.by(() => { poll.v; return module.buttondistribution === 'equal'; });
-	// Prefer explicit wrap; also wrap equal groups with many buttons so Machine Control
-	// never needs a server-side "wrap" distribution (DevPackage servers may not support it).
+	// Explicit wrap, or many equal buttons (Machine Control valves/axes).
 	let isWrap = $derived.by(() => {
 		poll.v;
 		const d = module.buttondistribution;
 		if (d === 'wrap' || d === 'wrapping') return true;
-		if (d === 'equal' && buttons.length >= 4) return true;
+		if (d === 'equal' && buttons.length > 4) return true;
 		return false;
 	});
-	// Home Machine Controls: force a compact 2×2 when exactly four equal buttons.
+	// Exactly four equal buttons → compact 2×2 (Home Machine Controls).
 	let isTwoByTwo = $derived(isEqual && buttons.length === 4);
-	// Prevent double-clicks from queuing a second PLC command while the first is still running
-	// (that used to show a false "PLC is busy" error while the machine was already moving).
+
 	let lockedUntil = $state(0);
 	let lockedUuid = $state('');
 
@@ -60,7 +56,6 @@
 		return '';
 	}
 
-	// "danger" = stop/abort; "hero" = primary CTA (kept compact for HMI density).
 	function variantClass (btn: any): string {
 		if (btn.variant === 'danger')
 			return 'border-destructive text-destructive bg-destructive/10 hover:bg-destructive hover:text-white dark:bg-[#5a1c1c] dark:border-destructive dark:text-[#ffd7d1] dark:hover:bg-destructive dark:hover:text-white';
@@ -72,36 +67,39 @@
 	function iconResourceURL (btn: any): string {
 		return (btn.iconresource && app) ? app.getImageURL(btn.iconresource) : '';
 	}
+
+	// Never apply server buttoncssstyle on wrap/2×2 — it often sets min-widths that force horizontal scroll.
+	let applyButtonStyle = $derived(!isWrap && !isTwoByTwo);
 </script>
 
 {#if visible}
 	<div
-		class="w-full min-w-0 gap-1.5 h-full
-			{isTwoByTwo ? 'grid grid-cols-2 grid-rows-2' : isWrap ? 'grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))]' : 'flex flex-wrap'}
-			{isToolbar ? 'items-stretch' : 'items-stretch'}"
+		class="w-full min-w-0 gap-1.5
+			{isTwoByTwo ? 'grid grid-cols-2 grid-rows-2 h-full min-h-0' : isWrap ? 'grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))]' : 'flex flex-wrap items-stretch'}
+			{isToolbar ? 'items-stretch' : ''}"
 		style={cssstyle}
 	>
 		{#each buttons as btn (btn.uuid)}
 			{#if btn.kind === 'spring'}
-				{#if !isWrap}
+				{#if !isWrap && !isTwoByTwo}
 					<div class="flex-1 min-w-0"></div>
 				{/if}
 			{:else if btn.kind === 'spacer'}
-				{#if !isWrap}
+				{#if !isWrap && !isTwoByTwo}
 					<div class="w-4 shrink-0"></div>
 				{/if}
 			{:else}
-				{@const hasIcon = !!(btn.icon || btn.iconresource)}
 				{@const isHero = btn.variant === 'hero'}
 				<Button
 					variant={btn.variant === 'primary' ? 'default' : 'outline'}
-					style={isEqual && !isWrap ? '' : buttoncssstyle}
+					style={applyButtonStyle ? buttoncssstyle : ''}
 					disabled={btn.disabled}
 					onclick={() => handleClick(btn)}
-					class="min-h-9 h-9 rounded-lg text-[13px] px-2.5 inline-flex flex-row items-center justify-center gap-1.5
+					class="rounded-lg text-[13px] px-2 inline-flex flex-row items-center justify-center gap-1.5 min-w-0
+						{isTwoByTwo ? 'w-full h-full min-h-9 max-h-12' : 'min-h-9 h-9'}
 						{widthClass(btn)}
 						{isEqual && !isWrap && !isTwoByTwo && !widthClass(btn) ? 'flex-1 min-w-[5.5rem]' : ''}
-						{isWrap || isTwoByTwo ? 'w-full h-full min-h-10' : ''}
+						{isWrap ? 'w-full' : ''}
 						{isHero ? 'h-auto min-h-10 py-2' : ''}
 						{variantClass(btn)}"
 				>
@@ -115,7 +113,7 @@
 						<MdiIcon icon={btn.icon} class="h-4 w-4 shrink-0" />
 					{/if}
 					{#if btn.caption}
-						<span class="{isHero ? 'text-[13px]' : 'text-[12px] leading-tight'} truncate max-w-full">{btn.caption}</span>
+						<span class="{isHero ? 'text-[13px]' : 'text-[12px] leading-tight'} truncate">{btn.caption}</span>
 					{/if}
 				</Button>
 			{/if}
