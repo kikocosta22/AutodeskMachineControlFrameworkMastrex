@@ -13,16 +13,17 @@
 		return app.getImageURL(uuid);
 	});
 	let maxheight = $derived.by(() => { poll.v; return module.maxheight || 0; });
-	let aspectratio = $derived.by(() => { poll.v; return module.aspectratio || 'auto'; });
+	let aspectratio = $derived.by(() => { poll.v; return module.aspectratio || ''; });
 </script>
 
 {#if visible && imageURL}
-	<div class="w-full h-full min-h-0 flex justify-center items-center overflow-hidden">
+	<!-- Fill the card; object-contain keeps the full machine visible (no crop). -->
+	<div class="w-full flex-1 min-h-0 flex justify-center items-center overflow-hidden">
 		<img
 			src={imageURL}
 			alt=""
-			class="object-contain max-w-full max-h-full w-auto h-auto"
-			style="{maxheight > 0 ? `max-height: ${maxheight}px;` : 'max-height: 100%;'} aspect-ratio: {aspectratio}"
+			class="object-contain max-w-full max-h-full w-full h-full"
+			style="{maxheight > 0 ? `max-height: ${maxheight}px;` : ''}{aspectratio ? ` aspect-ratio: ${aspectratio};` : ''}"
 		/>
 	</div>
 {/if}

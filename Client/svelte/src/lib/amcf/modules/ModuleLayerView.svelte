@@ -1178,30 +1178,30 @@
 			></div>
 		{/if}
 
-		<!-- Overlaid toolbar -->
+		<!-- Overlaid toolbar: short captions + title tooltips (full labels). -->
 		<div class="layerview-toolbar">
-			<button class="layerview-btn" onclick={resetView} title="Frame the build platform" aria-label="Zoom to platform">
+			<button class="layerview-btn" onclick={resetView} title="Zoom to Platform" aria-label="Zoom to platform">
 				<Square size={16} />
-				<span>Zoom to Platform</span>
+				<span>Platform</span>
 			</button>
-			<button class="layerview-btn" onclick={fitToPath} title="Frame the parts" aria-label="Zoom to parts">
+			<button class="layerview-btn" onclick={fitToPath} title="Zoom to Parts" aria-label="Zoom to parts">
 				<Shapes size={16} />
-				<span>Zoom to Parts</span>
+				<span>Parts</span>
 			</button>
 			<button
 				class="layerview-btn"
 				onclick={toggleZoomSelectMode}
-				title="Drag a rectangle to zoom into it (Esc to cancel)"
+				title="Custom Zoom: drag a rectangle (Esc to cancel)"
 				aria-label="Custom zoom: select a rectangle"
 				aria-pressed={zoomSelectMode}
 			>
 				<ZoomIn size={16} />
-				<span>Custom Zoom</span>
+				<span>Zoom</span>
 			</button>
 			<button
 				class="layerview-btn"
 				onclick={() => coordinateSystemOverride = !coordinateSystemVisible}
-				title="Toggle coordinate axes"
+				title="Axes"
 				aria-label="Toggle coordinate axes"
 				aria-pressed={coordinateSystemVisible}
 			>
@@ -1211,7 +1211,7 @@
 			<button
 				class="layerview-btn"
 				onclick={() => namesMode = !namesMode}
-				title="Show part outlines and names"
+				title="Names: part outlines and labels"
 				aria-label="Toggle part outlines and names"
 				aria-pressed={namesMode}
 			>
@@ -1221,31 +1221,31 @@
 			<button
 				class="layerview-btn"
 				onclick={togglePropertiesMode}
-				title="Show segment and recorded point properties on hover"
+				title="Properties: segment and recorded point details on hover"
 				aria-label="Toggle segment and point properties inspector"
 				aria-pressed={propertiesMode}
 			>
 				<Info size={16} />
-				<span>Properties</span>
+				<span>Props</span>
 			</button>
 			<button
 				class="layerview-btn"
 				onclick={cycleToolpathColorMode}
-				title="Change how the toolpath and the recorded points are coloured: profile color, segment type, start time, laser power, velocity or laser on/off"
+				title={`Color: ${toolpathColorCaption}. Click to change mode`}
 				aria-label={`Display mode: ${toolpathColorCaption}. Click to change`}
 			>
 				<Paintbrush size={16} />
-				<span>{toolpathColorCaption}</span>
+				<span>Color</span>
 			</button>
 			<button
 				class="layerview-btn"
 				onclick={() => (endPointsVisible = !endPointsVisible)}
-				title="Show the start and end points of the toolpath lines"
+				title="End Points: start and end of toolpath lines"
 				aria-label="Toggle toolpath end points"
 				aria-pressed={endPointsVisible}
 			>
 				<Spline size={16} />
-				<span>End Points</span>
+				<span>Ends</span>
 			</button>
 			{#if pointsLoaded}
 				{#if pointColumns.includes('laseron')}
@@ -1257,7 +1257,7 @@
 						aria-pressed={showLaserOffPoints}
 					>
 						<ZapOff size={16} />
-						<span>Laser Off</span>
+						<span>Off</span>
 					</button>
 				{/if}
 				<button
@@ -1268,7 +1268,7 @@
 					aria-pressed={toolpathVisible}
 				>
 					<Route size={16} />
-					<span>Toolpath</span>
+					<span>Path</span>
 				</button>
 			{/if}
 		</div>
@@ -1716,10 +1716,10 @@
 		align-items: center;
 		justify-content: center;
 		gap: 1px;
-		width: 44px;
-		min-width: 44px;
+		width: 52px;
+		min-width: 52px;
 		height: 44px;
-		padding: 4px 2px;
+		padding: 4px 3px;
 		border: none;
 		border-radius: 6px;
 		background: rgba(0, 0, 0, 0.62);
@@ -1729,16 +1729,14 @@
 		cursor: pointer;
 		transition: background-color 0.15s;
 	}
-	/* Captions stay for accessibility; tooltips carry the full label. */
+	/* Captions stay for accessibility; tooltips (title=) carry the full label. */
 	.layerview-btn span {
 		line-height: 1.05;
 		text-align: center;
 		max-width: 100%;
 		overflow: hidden;
-		display: -webkit-box;
-		line-clamp: 2;
-		-webkit-line-clamp: 2;
-		-webkit-box-orient: vertical;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 	.layerview-btn:hover {
 		background-color: rgba(0, 0, 0, 0.85);

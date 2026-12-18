@@ -4,7 +4,6 @@
 	import * as Dialog from '$lib/components/ui/dialog/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
-	import { ScrollArea } from '$lib/components/ui/scroll-area/index.js';
 	import Check from '@lucide/svelte/icons/check';
 	import X from '@lucide/svelte/icons/x';
 	import Star from '@lucide/svelte/icons/star';
@@ -357,17 +356,19 @@
 				</DropdownMenu.Root>
 			{/if}
 		</div>
-		<ScrollArea class="flex-1 min-h-0">
-			<Table.Root style={useFixedLayout ? 'table-layout: fixed; width: 100%;' : ''}>
-				<Table.Header class="sticky top-0 bg-muted z-10">
-					<Table.Row>
+		<!-- Native overflow (not ScrollArea) so sticky thead works reliably. -->
+		<div class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden amcf-card-scroll">
+			<!-- Always fixed layout so long UUIDs cannot collapse headers / other columns. -->
+			<Table.Root style="table-layout: fixed; width: 100%;">
+				<Table.Header class="sticky top-0 z-20 bg-muted shadow-sm border-b border-border">
+					<Table.Row class="h-9">
 						{#if hasPreferences}
-							<Table.Head class="w-8" style="width: 2rem;"></Table.Head>
+							<Table.Head class="w-8 bg-muted text-foreground" style="width: 2rem;"></Table.Head>
 						{/if}
 						{#each headers as h (h.value)}
 							<Table.Head
-								class="relative text-xs font-semibold uppercase tracking-wider overflow-hidden text-ellipsis whitespace-nowrap"
-								style={colWidth(h) ? `width: ${colWidth(h)};` : ''}
+								class="relative text-[11px] font-semibold uppercase tracking-wider overflow-hidden text-ellipsis whitespace-nowrap text-foreground px-2 bg-muted"
+								style={colWidth(h) ? `width: ${colWidth(h)};` : h.value === 'paramValue' ? 'width: 28%;' : h.value === 'paramDescription' ? 'width: 42%;' : 'width: 15%;'}
 							>
 								{#if hasPreferences}
 									<button
@@ -412,9 +413,9 @@
 						</Table.Row>
 					{:else}
 						{#each entries as row (rowKey(row))}
-							<Table.Row class="hover:bg-muted/50 transition-colors">
+							<Table.Row class="h-9 hover:bg-muted/50 transition-colors">
 								{#if hasPreferences}
-									<Table.Cell class="py-1.5 pr-0" style="width: 2rem;">
+									<Table.Cell class="py-1 pr-0" style="width: 2rem;">
 										<button
 											type="button"
 											class="text-muted-foreground hover:text-yellow-500"
@@ -426,12 +427,11 @@
 										</button>
 									</Table.Cell>
 								{/if}
-								<!-- Auto-sized columns wrap: unwrapped long descriptions widen the table past the
-								     vertical-only ScrollArea and hide the other columns. Pinned widths keep the ellipsis. -->
 								{#each headers as h (h.value)}
 									<Table.Cell
-										class="text-[13px] py-1 overflow-hidden text-ellipsis whitespace-nowrap tabular-nums"
+										class="text-[13px] py-1 px-2 overflow-hidden text-ellipsis whitespace-nowrap tabular-nums"
 										style={colWidth(h) ? `width: ${colWidth(h)};` : ''}
+										title={String(row[h.value] ?? '')}
 									>
 										{#if h.value === 'paramValue' && isEditable(row)}
 											{#if editingKey === rowKey(row)}
@@ -480,7 +480,7 @@
 					{/if}
 				</Table.Body>
 			</Table.Root>
-		</ScrollArea>
+		</div>
 	</div>
 
 	<Dialog.Root bind:open={saveOpen}>

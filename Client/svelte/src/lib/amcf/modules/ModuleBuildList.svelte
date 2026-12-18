@@ -1,5 +1,4 @@
 <script lang="ts">
-	import * as Table from '$lib/components/ui/table/index.js';
 	import * as Dialog from '$lib/components/ui/dialog/index.js';
 	import { ScrollArea } from '$lib/components/ui/scroll-area/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
@@ -47,53 +46,43 @@
 </script>
 
 {#if visible}
-	<!-- Scroll only the build list — parent page/viewer owns the rest of the layout. -->
-	<div class="w-full flex-1 min-h-0 flex flex-col border rounded-lg overflow-hidden bg-card">
+	<!-- Filename-first rows: no separate date column that clips in a narrow library pane. -->
+	<div class="w-full flex-1 min-h-0 flex flex-col border rounded-lg overflow-hidden bg-card min-w-[16rem]">
 		<ScrollArea class="flex-1 min-h-0">
-			<Table.Root>
-				<Table.Header class="sticky top-0 bg-muted z-10">
-					<Table.Row class="h-9">
-						<Table.Head class="text-[11px] font-semibold uppercase tracking-wider w-[52px] px-2"></Table.Head>
-						<Table.Head class="text-[11px] font-semibold uppercase tracking-wider px-2">Build</Table.Head>
-						<Table.Head class="text-[11px] font-semibold uppercase tracking-wider w-[56px] text-right px-2">Layers</Table.Head>
-						<Table.Head class="text-[11px] font-semibold uppercase tracking-wider w-[110px] px-2">Date</Table.Head>
-						{#if entrybuttons.length > 0}
-							<Table.Head class="text-[11px] font-semibold uppercase tracking-wider w-[160px] px-2">Actions</Table.Head>
-						{/if}
-					</Table.Row>
-				</Table.Header>
-				<Table.Body>
-					{#if entries.length === 0}
-						<Table.Row>
-							<Table.Cell colspan={entrybuttons.length > 0 ? 5 : 4} class="text-center py-4 text-muted-foreground text-[13px]">
-								{loaded ? 'No builds available.' : (module.loadingtext || 'Loading…')}
-							</Table.Cell>
-						</Table.Row>
-					{:else}
-						{#each listPage.rows as build, idx (build.buildUUID || idx)}
-						<Table.Row
-							class="hover:bg-muted/50 transition-colors cursor-pointer h-10 data-[selected=true]:bg-primary/10 data-[selected=true]:border-l-2 data-[selected=true]:border-l-primary"
-							data-selected={build.selected === true || build.isSelected === true ? 'true' : undefined}
-							onclick={() => { if (entrybuttons.length > 0) { detailItem = build; } else { selectBuild(build); } }}
-						>
-								<Table.Cell class="py-1 px-2">
-									{#if thumbnailURL(build.buildThumbnail)}
-										<img src={thumbnailURL(build.buildThumbnail)} alt="" class="h-8 w-10 object-cover rounded border" />
-									{:else}
-										<div class="h-8 w-10 bg-muted rounded border flex items-center justify-center">
-											<Image class="h-3.5 w-3.5 text-muted-foreground" />
-										</div>
-									{/if}
-								</Table.Cell>
-								<Table.Cell class="text-[13px] py-1 px-2 min-w-0 max-w-0">
-									<div class="font-medium truncate" title={build.buildName}>{build.buildName}</div>
-									<div class="text-[11px] text-muted-foreground truncate" title={build.buildUser}>{build.buildUser}</div>
-								</Table.Cell>
-								<Table.Cell class="text-[13px] text-right py-1 px-2 tabular-nums">{build.buildLayers}</Table.Cell>
-								<Table.Cell class="text-[11px] text-muted-foreground py-1 px-2 whitespace-nowrap">{formatDate(build.buildTimestamp)}</Table.Cell>
-								{#if entrybuttons.length > 0}
-									<Table.Cell class="py-1 px-2">
-										<div class="flex gap-1 flex-wrap">
+			{#if entries.length === 0}
+				<div class="text-center py-6 text-muted-foreground text-[13px] px-3">
+					{loaded ? 'No builds available.' : (module.loadingtext || 'Loading…')}
+				</div>
+			{:else}
+				<ul class="divide-y divide-border">
+					{#each listPage.rows as build, idx (build.buildUUID || idx)}
+						<li>
+							<button
+								type="button"
+								class="w-full flex items-start gap-2 px-2.5 py-2 text-left hover:bg-muted/50 transition-colors
+									data-[selected=true]:bg-primary/10 data-[selected=true]:border-l-2 data-[selected=true]:border-l-primary"
+								data-selected={build.selected === true || build.isSelected === true ? 'true' : undefined}
+								title={build.buildName}
+								onclick={() => { if (entrybuttons.length > 0) { detailItem = build; } else { selectBuild(build); } }}
+							>
+								{#if thumbnailURL(build.buildThumbnail)}
+									<img src={thumbnailURL(build.buildThumbnail)} alt="" class="h-7 w-7 object-cover rounded border shrink-0 mt-0.5" />
+								{:else}
+									<div class="h-7 w-7 bg-muted rounded border flex items-center justify-center shrink-0 mt-0.5">
+										<Image class="h-3.5 w-3.5 text-muted-foreground" />
+									</div>
+								{/if}
+								<div class="min-w-0 flex-1">
+									<div class="text-[13px] font-medium truncate leading-snug">{build.buildName}</div>
+									<div class="text-[11px] text-muted-foreground truncate leading-snug mt-0.5">
+										<span class="tabular-nums">{build.buildLayers ?? '—'} layers</span>
+										<span class="mx-1 opacity-50">·</span>
+										<span class="truncate">{build.buildUser || '—'}</span>
+										<span class="mx-1 opacity-50">·</span>
+										<span class="whitespace-nowrap">{formatDate(build.buildTimestamp)}</span>
+									</div>
+									{#if entrybuttons.length > 0}
+										<div class="flex gap-1 flex-wrap mt-1.5">
 											{#each entrybuttons as btn (btn.uuid)}
 												<Button
 													variant="outline"
@@ -105,18 +94,17 @@
 												</Button>
 											{/each}
 										</div>
-									</Table.Cell>
-								{/if}
-							</Table.Row>
-						{/each}
-					{/if}
-				</Table.Body>
-			</Table.Root>
+									{/if}
+								</div>
+							</button>
+						</li>
+					{/each}
+				</ul>
+			{/if}
 		</ScrollArea>
 		<ListPager {listPage} onPageChange={(page) => { pageNumber = page; }} />
 	</div>
 
-	<!-- Detail dialog -->
 	<Dialog.Root open={!!detailItem} onOpenChange={(v) => { if (!v) detailItem = null; }}>
 		<Dialog.Content class="sm:max-w-[500px]">
 			<Dialog.Header>
@@ -130,7 +118,7 @@
 							<img src={thumbnailURL(detailItem.buildThumbnail)} alt="" class="max-h-40 object-contain rounded border" />
 						</div>
 					{/if}
-					<span class="text-muted-foreground">Name</span><span>{detailItem.buildName}</span>
+					<span class="text-muted-foreground">Name</span><span class="break-all">{detailItem.buildName}</span>
 					<span class="text-muted-foreground">Layers</span><span>{detailItem.buildLayers}</span>
 					<span class="text-muted-foreground">User</span><span>{detailItem.buildUser}</span>
 					<span class="text-muted-foreground">Date</span><span>{formatDate(detailItem.buildTimestamp)}</span>

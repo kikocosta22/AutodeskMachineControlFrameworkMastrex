@@ -24,6 +24,8 @@
 		if (d === 'equal' && buttons.length >= 4) return true;
 		return false;
 	});
+	// Home Machine Controls: force a compact 2×2 when exactly four equal buttons.
+	let isTwoByTwo = $derived(isEqual && buttons.length === 4);
 	// Prevent double-clicks from queuing a second PLC command while the first is still running
 	// (that used to show a false "PLC is busy" error while the machine was already moving).
 	let lockedUntil = $state(0);
@@ -54,7 +56,7 @@
 
 	function widthClass (btn: any): string {
 		if (btn.width === 'narrow') return 'w-14 shrink-0';
-		if (btn.width === 'fixed') return 'w-24 shrink-0';
+		if (btn.width === 'fixed') return 'w-28 shrink-0';
 		return '';
 	}
 
@@ -74,8 +76,8 @@
 
 {#if visible}
 	<div
-		class="w-full min-w-0 gap-1.5
-			{isWrap ? 'grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))]' : 'flex flex-wrap'}
+		class="w-full min-w-0 gap-1.5 h-full
+			{isTwoByTwo ? 'grid grid-cols-2 grid-rows-2' : isWrap ? 'grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))]' : 'flex flex-wrap'}
 			{isToolbar ? 'items-stretch' : 'items-stretch'}"
 		style={cssstyle}
 	>
@@ -98,8 +100,8 @@
 					onclick={() => handleClick(btn)}
 					class="min-h-9 h-9 rounded-lg text-[13px] px-2.5 inline-flex flex-row items-center justify-center gap-1.5
 						{widthClass(btn)}
-						{isEqual && !isWrap && !widthClass(btn) ? 'flex-1 min-w-[5.5rem]' : ''}
-						{isWrap ? 'w-full' : ''}
+						{isEqual && !isWrap && !isTwoByTwo && !widthClass(btn) ? 'flex-1 min-w-[5.5rem]' : ''}
+						{isWrap || isTwoByTwo ? 'w-full h-full min-h-10' : ''}
 						{isHero ? 'h-auto min-h-10 py-2' : ''}
 						{variantClass(btn)}"
 				>
