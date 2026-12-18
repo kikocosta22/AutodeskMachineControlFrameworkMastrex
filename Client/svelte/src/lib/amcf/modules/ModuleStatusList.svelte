@@ -122,7 +122,7 @@
 			<div
 				class="min-w-0
 					{useStatusGrid
-						? 'grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-0'
+						? 'grid grid-cols-2 gap-x-4 gap-y-0'
 						: 'flex flex-col'}"
 			>
 				{#each rows as row, index (`${index}:${row.label}`)}

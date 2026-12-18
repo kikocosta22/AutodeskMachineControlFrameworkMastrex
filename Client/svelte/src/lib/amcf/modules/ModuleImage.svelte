@@ -12,18 +12,17 @@
 		if (!uuid || !app) return '';
 		return app.getImageURL(uuid);
 	});
-	let maxheight = $derived.by(() => { poll.v; return module.maxheight || 0; });
+	let maxheight = $derived.by(() => { poll.v; return Number(module.maxheight) || 0; });
 	let aspectratio = $derived.by(() => { poll.v; return module.aspectratio || ''; });
 </script>
 
 {#if visible && imageURL}
-	<!-- Compact preview: capped height, object-contain, no forced fill of the card. -->
-	<div class="w-full shrink-0 flex justify-center items-center overflow-hidden py-1">
+	<div class="w-full flex-1 min-h-[4.5rem] min-w-0 flex justify-center items-center overflow-hidden py-1">
 		<img
 			src={imageURL}
 			alt=""
-			class="object-contain max-w-full rounded-md"
-			style="width: auto; height: auto; max-height: {maxheight > 0 ? `${maxheight}px` : '72px'};{aspectratio ? ` aspect-ratio: ${aspectratio};` : ''}"
+			class="object-contain max-w-full max-h-full rounded-md"
+			style="width: auto; height: auto; {maxheight > 0 ? `max-height: ${maxheight}px;` : 'max-height: 100%;'}{aspectratio ? ` aspect-ratio: ${aspectratio};` : ''}"
 		/>
 	</div>
 {/if}
