@@ -101,8 +101,8 @@
 {#snippet formField(entity: any)}
 	<!-- edit -->
 	{#if entity.type === 'edit'}
-		<div class="grid grid-cols-[minmax(7rem,9.5rem)_1fr] items-center gap-2 min-w-0">
-			<Label class="text-[12px] text-muted-foreground leading-snug">{entity.caption}</Label>
+		<div class="grid grid-cols-[minmax(5.5rem,8.5rem)_minmax(0,1fr)] items-center gap-2 min-w-0">
+			<Label class="text-[12px] text-muted-foreground leading-snug truncate" title={entity.caption}>{entity.caption}</Label>
 			<div class="flex items-center gap-1 min-w-0">
 				{#if d(entity).prefix}
 					<span class="text-[11px] text-muted-foreground shrink-0">{d(entity).prefix}</span>
@@ -400,7 +400,7 @@
 {/snippet}
 
 {#if visible}
-	<div class="flex flex-col gap-3 w-full">
+	<div class="flex flex-col gap-1.5 w-full min-w-0 overflow-x-hidden shrink-0">
 		{#each entities as entity (entity.uuid)}
 			{@render formField(entity)}
 		{/each}

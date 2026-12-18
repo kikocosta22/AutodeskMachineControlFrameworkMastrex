@@ -83,19 +83,12 @@ export default class AMCApplicationModule_Grid extends Common.AMCApplicationModu
 					marginy = "margin-top: auto; margin-bottom: 0;";
 			}
 			
-			// Vertical scroll only when requested — never introduce horizontal
-			// scrollbars on operational control panels (HMI layout contract).
-			var overflowY;
-			var overflowX = "hidden";
-			if (section.scrollbars) {
-				overflowY = "auto";
-			} else {
-				overflowY = "hidden";
-			}
-
+			// Grid cells never scroll. Nested ModuleContent / lists own scrolling when
+			// scrollbars=1. Cell-level overflow:auto caused Windows native scrollbars
+			// inside every card and clipped controls at 100% zoom.
 			var paddingStyle = (this.padding > 0) ? ("padding:" + this.padding + "px; box-sizing:border-box;") : "";
 
-			section.cssstyle = "overflow-x:" + overflowX + "; overflow-y:" + overflowY + "; min-width:0; min-height:0; grid-area:" + section.name + ";" + marginx + marginy + paddingStyle;
+			section.cssstyle = "overflow:hidden; min-width:0; min-height:0; grid-area:" + section.name + ";" + marginx + marginy + paddingStyle;
 			
 			
 			if (section) {				

@@ -110,7 +110,7 @@
 	>
 		{#each sections as section (section.uuid)}
 			<div
-				class="min-w-0 min-h-0 {section.scrollbars ? 'amcf-card-scroll' : ''}"
+				class="min-w-0 min-h-0 overflow-hidden"
 				style="min-height:0;height:100%;{section.cssstyle || ''}"
 			>
 				<ModuleFactory module={section} {app} />

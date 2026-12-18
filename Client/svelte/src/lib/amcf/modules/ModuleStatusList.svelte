@@ -134,10 +134,10 @@
 					<div class="flex items-center gap-2 py-0 border-b last:border-b-0 border-border/40 min-h-[22px]">
 						<span class="flex-1 text-[12px] text-muted-foreground leading-none min-w-0 truncate">{row.label}</span>
 						{#if r.pill}
-							<span class="inline-block rounded-md px-1.5 py-0.5 text-[11px] font-semibold tabular-nums shrink-0 max-w-[60%] truncate" style={r.style} title={r.text}>{r.text}</span>
+							<span class="inline-block rounded-md px-1.5 py-0.5 text-[11px] font-semibold tabular-nums shrink-0 max-w-[55%] truncate" style={r.style} title={r.text}>{r.text}</span>
 						{:else}
 							<span
-								class="text-[13px] tabular-nums shrink-0 text-right max-w-[60%] leading-snug whitespace-pre-wrap break-words"
+								class="text-[13px] tabular-nums shrink-0 text-right max-w-[55%] leading-none truncate"
 								title={r.text}
 							>{r.text}</span>
 						{/if}

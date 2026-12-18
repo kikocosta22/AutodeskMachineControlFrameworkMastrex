@@ -409,7 +409,7 @@
 	<div class="flex flex-1 min-h-0">
 		{#if isLargeScreen}
 			<nav
-				class="shrink-0 flex flex-col min-h-0 overflow-y-auto overflow-x-hidden amcf-card-scroll py-1.5 transition-[width] duration-200 ease-out
+				class="shrink-0 flex flex-col min-h-0 overflow-y-auto overflow-x-hidden amcf-nav-scroll py-1.5 transition-[width] duration-200 ease-out
 					{railExpanded ? 'w-[13.5rem] px-1.5 gap-0.5' : 'w-[3.75rem] items-center px-1 gap-0.5'}"
 				style="--mx-nav: 40px"
 				aria-label="Primary"

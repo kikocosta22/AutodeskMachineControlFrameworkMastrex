@@ -74,8 +74,8 @@
 
 {#if visible}
 	<div
-		class="w-full min-w-0 gap-1.5
-			{isTwoByTwo ? 'grid grid-cols-2 grid-rows-2 h-full min-h-0' : isWrap ? 'grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))]' : 'flex flex-wrap items-stretch'}
+		class="w-full min-w-0 gap-1.5 overflow-hidden
+			{isTwoByTwo ? 'grid grid-cols-2 grid-rows-2 h-full min-h-0 content-stretch' : isWrap ? 'grid grid-cols-[repeat(auto-fill,minmax(6.75rem,1fr))]' : 'flex flex-wrap items-stretch'}
 			{isToolbar ? 'items-stretch' : ''}"
 		style={cssstyle}
 	>
