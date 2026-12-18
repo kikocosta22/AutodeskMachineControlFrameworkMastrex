@@ -8,9 +8,14 @@
 	let title = $derived.by(() => { poll.v; return module.title || ''; });
 	let rows = $derived.by(() => { poll.v; return [...(module.rows || [])]; });
 
-	// Semantic status colors come from theme tokens (defined per light/dark in
-	// core/theme/tokens.css and overridable via a server theme), so the pills
-	// follow the active color scheme and stay consistent across clients.
+	// Two-column iOS-style grid when we have several labeled status rows (Connectivity, PLC Status, etc.).
+	let useStatusGrid = $derived.by(() => {
+		poll.v;
+		const labeled = rows.filter((r: any) => !!r.label);
+		const readings = rows.filter((r: any) => !r.label);
+		return readings.length === 0 && labeled.length >= 4;
+	});
+
 	const severityStyle: Record<string, string> = {
 		success: 'background: var(--amcf-status-success-bg); color: var(--amcf-status-success-fg);',
 		warning: 'background: var(--amcf-status-warning-bg); color: var(--amcf-status-warning-fg);',
@@ -37,7 +42,6 @@
 
 	function renderRow(row: any): RowRender {
 		const r = renderRowValue(row);
-		// An explicit row severity (severity / sync:severity) colors the value as a pill.
 		const severity = severityOf(row);
 		if (severity && severityStyle[severity])
 			return { pill: true, text: r.text, style: severityStyle[severity] };
@@ -66,7 +70,6 @@
 			return { pill: true, text: value, style: severityStyle.neutral };
 		}
 
-		// boolean presets
 		const on = isTruthy(value);
 		if (display === 'yesno') {
 			return { pill: true, text: on ? 'Yes' : 'No', style: on ? severityStyle.success : severityStyle.neutral };
@@ -77,7 +80,6 @@
 		if (display === 'leftright') {
 			return { pill: true, text: on ? 'Right' : 'Left', style: severityStyle.neutral };
 		}
-		// default: onoff
 		return { pill: true, text: on ? 'On' : 'Off', style: on ? severityStyle.success : severityStyle.neutral };
 	}
 
@@ -94,8 +96,6 @@
 		style: string;
 	}
 
-	// A row without a label is shown as a large reading (telemetry tile style); its
-	// colour follows the row severity or the matched map entry, like the pills do.
 	function renderReading(row: any): ReadingRender {
 		const display = (row.display || 'text').toString();
 		let severity = severityOf(row);
@@ -116,35 +116,48 @@
 		{#if title}
 			<div class="hmi-label mb-0.5">{title}</div>
 		{/if}
-		<div class="flex flex-col min-w-0">
-			{#if rows.length === 0}
-				<div class="text-[13px] text-muted-foreground py-1.5">{module.loadingtext || 'No status available.'}</div>
-			{:else}
+		{#if rows.length === 0}
+			<div class="text-[13px] text-muted-foreground py-1.5">{module.loadingtext || 'No status available.'}</div>
+		{:else}
+			<div
+				class="min-w-0
+					{useStatusGrid
+						? 'grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-0'
+						: 'flex flex-col'}"
+			>
 				{#each rows as row, index (`${index}:${row.label}`)}
 					{#if !row.label}
 						{@const reading = renderReading(row)}
-						<div class="py-0.5 leading-none">
+						<div class="py-0.5 leading-none col-span-full">
 							<span class="hmi-telemetry" style={reading.style}>{reading.value || '—'}</span>
 							{#if reading.unit}
 								<span class="text-[12px] font-medium text-muted-foreground ml-1">{reading.unit}</span>
 							{/if}
 						</div>
 					{:else}
-					{@const r = renderRow(row)}
-					<div class="flex items-center gap-2 py-0 border-b last:border-b-0 border-border/40 min-h-[22px]">
-						<span class="flex-1 text-[12px] text-muted-foreground leading-none min-w-0 truncate">{row.label}</span>
-						{#if r.pill}
-							<span class="inline-block rounded-md px-1.5 py-0.5 text-[11px] font-semibold tabular-nums shrink-0 max-w-[55%] truncate" style={r.style} title={r.text}>{r.text}</span>
-						{:else}
-							<span
-								class="text-[13px] tabular-nums shrink-0 text-right max-w-[55%] leading-none truncate"
-								title={r.text}
-							>{r.text}</span>
-						{/if}
-					</div>
+						{@const r = renderRow(row)}
+						<!-- iOS Settings-style row: label left, status right, aligned pills -->
+						<div
+							class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 min-h-[28px] px-0.5
+								border-b border-border/30 last:border-b-0"
+						>
+							<span class="text-[12px] text-muted-foreground leading-none truncate">{row.label}</span>
+							{#if r.pill}
+								<span
+									class="inline-flex items-center justify-center rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums shrink-0 max-w-[9rem] truncate"
+									style={r.style}
+									title={r.text}
+								>{r.text}</span>
+							{:else}
+								<span
+									class="text-[12px] tabular-nums text-right leading-none truncate max-w-[9rem]"
+									title={r.text}
+								>{r.text}</span>
+							{/if}
+						</div>
 					{/if}
 				{/each}
-			{/if}
-		</div>
+			</div>
+		{/if}
 	</div>
 {/if}
