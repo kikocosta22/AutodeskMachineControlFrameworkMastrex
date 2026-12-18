@@ -22,13 +22,13 @@
 </script>
 
 {#if visible && imageURL}
-	<!-- shrink-0: never collapse to an empty flex hole; size from maxheight / aspect -->
-	<div class="w-full shrink-0 min-w-0 flex justify-center items-center overflow-hidden py-0.5">
+	<!-- flex-1: fill leftover card height so machine photo uses empty space -->
+	<div class="w-full flex-1 min-h-[5rem] min-w-0 flex justify-center items-center overflow-hidden py-0.5">
 		<img
 			src={imageURL}
 			alt=""
-			class="object-contain max-w-full rounded-md"
-			style="width: 100%; height: auto; {maxheight > 0 ? `max-height: ${maxheight}px;` : 'max-height: 100%;'}{aspectratio ? ` aspect-ratio: ${aspectratio};` : ''}"
+			class="object-contain max-w-full max-h-full rounded-md"
+			style="width: auto; height: auto; {maxheight > 0 ? `max-height: min(100%, ${maxheight}px);` : 'max-height: 100%;'}{aspectratio ? ` aspect-ratio: ${aspectratio};` : ''}"
 		/>
 	</div>
 {/if}

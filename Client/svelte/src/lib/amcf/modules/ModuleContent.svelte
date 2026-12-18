@@ -66,8 +66,14 @@
 			</Card.Header>
 		{/if}
 		<Card.Content class="flex-1 min-h-0 min-w-0 {bodyOverflow} flex flex-col gap-1.5 justify-start {isCompactCard ? 'px-2.5' : 'px-3'}">
-			{#each modules as child (child.uuid)}
-				<div class="shrink-0 w-full min-w-0">
+			{#each modules as child, index (child.uuid)}
+				{@const isImage = child.type === 'image'}
+				{@const pinBottom = !isImage && index === modules.length - 1 && modules.length > 1 && modules.some((m: any) => m.type === 'buttongroup')}
+				<div
+					class="w-full min-w-0 flex flex-col
+						{isImage ? 'flex-1 min-h-0' : 'shrink-0'}
+						{pinBottom ? 'mt-auto' : ''}"
+				>
 					<ModuleFactory module={child} {app} />
 				</div>
 			{/each}
