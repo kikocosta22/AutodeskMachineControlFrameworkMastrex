@@ -124,9 +124,9 @@
 
 	<!-- switch -->
 	{:else if entity.type === 'switch'}
-		<div class="grid grid-cols-[140px_1fr] items-center gap-2">
-			<Label class="text-sm text-muted-foreground">{entity.caption}</Label>
-			<div class="flex items-center gap-2">
+		<div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 min-w-0 py-0.5">
+			<Label class="text-[12px] text-muted-foreground leading-snug min-w-0">{entity.caption}</Label>
+			<div class="flex items-center gap-1.5 shrink-0">
 				<Switch
 					checked={toBool(d(entity).value)}
 					onCheckedChange={(v: boolean) => onSwitchChange(entity, v)}
@@ -134,7 +134,7 @@
 					aria-readonly={d(entity).readonly}
 					class={d(entity).readonly ? 'pointer-events-none' : ''}
 				/>
-				<span class="text-sm">{toBool(d(entity).value) ? 'On' : 'Off'}</span>
+				<span class="text-[12px] tabular-nums w-7">{toBool(d(entity).value) ? 'On' : 'Off'}</span>
 			</div>
 		</div>
 

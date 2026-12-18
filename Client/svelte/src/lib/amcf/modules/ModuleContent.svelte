@@ -36,11 +36,12 @@
 		poll.v;
 		return module.scrollbars === true || module.scrollbars === 1 || module.scrollbars === '1';
 	});
+	// Parent scrollable grid cells own scrolling. Otherwise cards may soft-scroll
+	// so multi-row status lists (Connectivity / Safety / Axes) stay reachable at 100% zoom.
 	let bodyOverflow = $derived.by(() => {
 		poll.v;
 		if (inScrollableGridCell) return 'overflow-hidden';
-		// Compact tiles and elevated cards grow with content; parent grid decides scroll.
-		return 'overflow-hidden';
+		return 'overflow-y-auto overflow-x-hidden amcf-card-scroll';
 	});
 </script>
 
@@ -68,7 +69,8 @@
 				{/if}
 			</Card.Header>
 		{/if}
-		<Card.Content class="flex-1 min-h-0 min-w-0 {bodyOverflow} flex flex-col gap-1.5 {isCompactCard ? 'px-3 justify-end' : 'px-3.5'}">
+		<!-- Never justify-end: it pushed multi-row status lists off-screen (Connectivity only showed last row). -->
+		<Card.Content class="flex-1 min-h-0 min-w-0 {bodyOverflow} flex flex-col gap-1.5 justify-start {isCompactCard ? 'px-3' : 'px-3.5'}">
 			{#each modules as child (child.uuid)}
 				<ModuleFactory module={child} {app} />
 			{/each}

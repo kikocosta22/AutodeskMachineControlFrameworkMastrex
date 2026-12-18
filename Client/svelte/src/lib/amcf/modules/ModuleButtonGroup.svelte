@@ -61,9 +61,9 @@
 	// "danger" = stop/abort; "hero" = primary CTA (kept compact for HMI density).
 	function variantClass (btn: any): string {
 		if (btn.variant === 'danger')
-			return 'border-destructive text-destructive bg-destructive/10 hover:bg-destructive hover:text-white dark:bg-[#5a1c1c] dark:border-destructive dark:text-[#ffd7d1] dark:hover:bg-destructive dark:hover:text-white min-h-11';
+			return 'border-destructive text-destructive bg-destructive/10 hover:bg-destructive hover:text-white dark:bg-[#5a1c1c] dark:border-destructive dark:text-[#ffd7d1] dark:hover:bg-destructive dark:hover:text-white';
 		if (btn.variant === 'hero')
-			return 'border-0 text-white bg-gradient-to-b from-brand-bright to-brand hover:brightness-110 rounded-lg min-h-11 text-[13px] font-semibold tracking-[0.06em] uppercase';
+			return 'border-0 text-white bg-gradient-to-b from-brand-bright to-brand hover:brightness-110 rounded-lg text-[13px] font-semibold tracking-[0.06em] uppercase';
 		return '';
 	}
 
@@ -96,12 +96,11 @@
 					style={isEqual && !isWrap ? '' : buttoncssstyle}
 					disabled={btn.disabled}
 					onclick={() => handleClick(btn)}
-					class="min-h-9 h-9 rounded-lg text-[13px] px-2.5
+					class="min-h-9 h-9 rounded-lg text-[13px] px-2.5 inline-flex flex-row items-center justify-center gap-1.5
 						{widthClass(btn)}
 						{isEqual && !isWrap && !widthClass(btn) ? 'flex-1 min-w-[5.5rem]' : ''}
-						{isWrap ? 'w-full justify-center' : ''}
-						{hasIcon && !isHero ? 'h-auto min-h-10 flex-col gap-0.5 py-1.5' : ''}
-						{isHero ? 'h-auto gap-1.5 py-2' : ''}
+						{isWrap ? 'w-full' : ''}
+						{isHero ? 'h-auto min-h-10 py-2' : ''}
 						{variantClass(btn)}"
 				>
 					{#if btn.iconresource}
@@ -111,7 +110,7 @@
 							aria-hidden="true"
 						></span>
 					{:else if btn.icon}
-						<MdiIcon icon={btn.icon} class="h-4 w-4" />
+						<MdiIcon icon={btn.icon} class="h-4 w-4 shrink-0" />
 					{/if}
 					{#if btn.caption}
 						<span class="{isHero ? 'text-[13px]' : 'text-[12px] leading-tight'} truncate max-w-full">{btn.caption}</span>

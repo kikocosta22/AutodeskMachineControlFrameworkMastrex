@@ -425,10 +425,7 @@
 						>
 							<div class="shrink-0 grid place-items-center h-6 w-6">{@render railIcon(item, active)}</div>
 							<div class="min-w-0 flex-1">
-								<div class="text-[13px] font-medium leading-tight truncate">{item.caption}</div>
-								{#if item.description}
-									<div class="text-[11px] leading-snug mt-0.5 line-clamp-1 {active ? 'text-primary-foreground/75' : 'text-muted-foreground'}">{item.description}</div>
-								{/if}
+								<div class="text-[13px] font-medium leading-tight truncate" title={item.description || item.caption}>{item.caption}</div>
 							</div>
 						</button>
 					{:else}
