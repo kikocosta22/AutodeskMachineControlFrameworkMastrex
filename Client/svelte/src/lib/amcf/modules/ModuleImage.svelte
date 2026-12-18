@@ -23,7 +23,7 @@
 			src={imageURL}
 			alt=""
 			class="object-contain max-w-full rounded-md"
-			style="width: auto; height: auto; max-height: {maxheight > 0 ? `${maxheight}px` : '140px'};{aspectratio ? ` aspect-ratio: ${aspectratio};` : ''}"
+			style="width: auto; height: auto; max-height: {maxheight > 0 ? `${maxheight}px` : '72px'};{aspectratio ? ` aspect-ratio: ${aspectratio};` : ''}"
 		/>
 	</div>
 {/if}

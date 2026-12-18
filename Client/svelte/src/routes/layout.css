@@ -4,6 +4,14 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Windows uses this for native scrollbar chrome (dark thumb instead of white). */
+:root {
+  color-scheme: light;
+}
+.dark {
+  color-scheme: dark;
+}
+
 @font-face { font-family: Poppins; font-style: normal; font-weight: 400; font-display: swap; src: url("../lib/assets/fonts/poppins-latin-400.woff2") format("woff2"); }
 @font-face { font-family: Poppins; font-style: normal; font-weight: 500; font-display: swap; src: url("../lib/assets/fonts/poppins-latin-500.woff2") format("woff2"); }
 @font-face { font-family: Poppins; font-style: normal; font-weight: 600; font-display: swap; src: url("../lib/assets/fonts/poppins-latin-600.woff2") format("woff2"); }
