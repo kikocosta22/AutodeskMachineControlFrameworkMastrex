@@ -13,7 +13,7 @@
 	let buttons = $derived.by(() => { poll.v; return [...(module.buttons || [])].filter((btn: any) => btn.visible !== false); });
 	let isToolbar = $derived.by(() => { poll.v; return module.buttondistribution === 'toolbar'; });
 	let isEqual = $derived.by(() => { poll.v; return module.buttondistribution === 'equal'; });
-	// Explicit wrap, or many equal buttons (Machine Control valves/axes).
+	// Explicit wrap, or many equal buttons (valves / axis extras).
 	let isWrap = $derived.by(() => {
 		poll.v;
 		const d = module.buttondistribution;
@@ -21,7 +21,8 @@
 		if (d === 'equal' && buttons.length > 4) return true;
 		return false;
 	});
-	// Exactly four equal buttons → compact 2×2 (Home Machine Controls).
+	// Exactly four equal buttons → compact 2×2. NEVER use h-full here — multiple
+	// 2×2 groups in one card (Machine Control) would all fill the parent and overlap.
 	let isTwoByTwo = $derived(isEqual && buttons.length === 4);
 
 	let lockedUntil = $state(0);
@@ -74,8 +75,12 @@
 
 {#if visible}
 	<div
-		class="w-full min-w-0 gap-1.5 overflow-hidden
-			{isTwoByTwo ? 'grid grid-cols-2 grid-rows-2 h-full min-h-0 content-stretch' : isWrap ? 'grid grid-cols-[repeat(auto-fill,minmax(6.75rem,1fr))]' : 'flex flex-wrap items-stretch'}
+		class="w-full min-w-0 shrink-0 gap-1.5
+			{isTwoByTwo
+				? 'grid grid-cols-2 auto-rows-[2.25rem]'
+				: isWrap
+					? 'grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] auto-rows-[2.25rem]'
+					: 'flex flex-wrap items-stretch'}
 			{isToolbar ? 'items-stretch' : ''}"
 		style={cssstyle}
 	>
@@ -95,11 +100,11 @@
 					style={applyButtonStyle ? buttoncssstyle : ''}
 					disabled={btn.disabled}
 					onclick={() => handleClick(btn)}
-					class="rounded-lg text-[13px] px-2 inline-flex flex-row items-center justify-center gap-1.5 min-w-0
-						{isTwoByTwo ? 'w-full h-full min-h-9 max-h-12' : 'min-h-9 h-9'}
+					title={btn.caption || ''}
+					class="rounded-lg text-[12px] px-2 inline-flex flex-row items-center justify-center gap-1 min-w-0
+						{isTwoByTwo || isWrap ? 'w-full h-9' : 'min-h-9 h-9'}
 						{widthClass(btn)}
 						{isEqual && !isWrap && !isTwoByTwo && !widthClass(btn) ? 'flex-1 min-w-[5.5rem]' : ''}
-						{isWrap ? 'w-full' : ''}
 						{isHero ? 'h-auto min-h-10 py-2' : ''}
 						{variantClass(btn)}"
 				>

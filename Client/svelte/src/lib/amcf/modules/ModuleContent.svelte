@@ -65,9 +65,11 @@
 				{/if}
 			</Card.Header>
 		{/if}
-		<Card.Content class="flex-1 min-h-0 min-w-0 {bodyOverflow} flex flex-col gap-1 justify-start {isCompactCard ? 'px-2.5' : 'px-3'}">
+		<Card.Content class="flex-1 min-h-0 min-w-0 {bodyOverflow} flex flex-col gap-1.5 justify-start {isCompactCard ? 'px-2.5' : 'px-3'}">
 			{#each modules as child (child.uuid)}
-				<ModuleFactory module={child} {app} />
+				<div class="shrink-0 w-full min-w-0">
+					<ModuleFactory module={child} {app} />
+				</div>
 			{/each}
 		</Card.Content>
 	</Card.Root>
