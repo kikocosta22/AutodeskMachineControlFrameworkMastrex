@@ -8,9 +8,10 @@
 	let title = $derived.by(() => { poll.v; return module.title || ''; });
 	let rows = $derived.by(() => { poll.v; return [...(module.rows || [])]; });
 
-	// Two-column iOS-style grid when we have several labeled status rows (Connectivity, PLC Status, etc.).
+	// Untitled dense lists stay two-column. A titled list is an iOS Settings group and stays one column.
 	let useStatusGrid = $derived.by(() => {
 		poll.v;
+		if (title) return false;
 		const labeled = rows.filter((r: any) => !!r.label);
 		const readings = rows.filter((r: any) => !r.label);
 		return readings.length === 0 && labeled.length >= 4;
@@ -138,19 +139,21 @@
 						{@const r = renderRow(row)}
 						<!-- iOS Settings-style row: label left, status right, aligned pills -->
 						<div
-							class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1.5 min-h-[22px] px-0.5
-								border-b border-border/30 last:border-b-0"
+							class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-0.5
+								border-b border-border/40 last:border-b-0
+								{title ? 'min-h-[28px]' : 'min-h-[22px]'}"
 						>
-							<span class="text-[11px] text-muted-foreground leading-none truncate">{row.label}</span>
+							<span class="{title ? 'text-[12px]' : 'text-[11px]'} text-muted-foreground leading-none truncate">{row.label}</span>
 							{#if r.pill}
 								<span
-									class="inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums shrink-0 max-w-[8.5rem] truncate"
+									class="inline-flex items-center justify-center rounded-full px-2 py-0.5 font-semibold tabular-nums shrink-0 max-w-[10rem] truncate
+										{title ? 'text-[11px]' : 'text-[10px]'}"
 									style={r.style}
 									title={r.text}
 								>{r.text}</span>
 							{:else}
 								<span
-									class="text-[11px] tabular-nums text-right leading-none truncate max-w-[8.5rem]"
+									class="{title ? 'text-[12px]' : 'text-[11px]'} tabular-nums text-right leading-none truncate max-w-[10rem]"
 									title={r.text}
 								>{r.text}</span>
 							{/if}

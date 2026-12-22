@@ -37,19 +37,19 @@
 </script>
 
 {#snippet tabsBody()}
-	<Tabs.Root bind:value={activeTab} class="flex flex-col h-full min-h-0 w-full min-w-0">
-		<Tabs.List class="h-auto min-h-9 w-full max-w-full flex flex-nowrap justify-start gap-1 bg-transparent p-0 rounded-none overflow-x-auto amcf-card-scroll shrink-0">
+	<Tabs.Root bind:value={activeTab} class="flex flex-col h-full min-h-0 w-full min-w-0 gap-2">
+		<Tabs.List class="h-11 min-h-11 w-full max-w-full flex flex-nowrap items-stretch justify-stretch gap-0.5 rounded-[12px] bg-muted p-1 overflow-x-auto amcf-card-scroll shrink-0 shadow-none">
 			{#each tabs as tab (tab.uuid)}
 				<Tabs.Trigger
 					value={tab.uuid}
-					class="h-9 min-h-9 flex-none rounded-lg border border-border bg-secondary px-3 text-[13px] font-medium text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground dark:data-[state=active]:border-primary whitespace-nowrap"
+					class="h-9 min-h-9 flex-1 rounded-[9px] border-0 bg-transparent px-3 text-[13px] font-semibold tracking-[-0.01em] text-muted-foreground shadow-none data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm dark:data-[state=active]:bg-[#4a4a4a] dark:data-[state=active]:text-foreground whitespace-nowrap"
 				>{tab.caption || tab.name}</Tabs.Trigger>
 			{/each}
 		</Tabs.List>
 		{#each tabs as tab (tab.uuid)}
 			<Tabs.Content
 				value={tab.uuid}
-				class="flex-1 min-h-0 min-w-0 flex flex-col pt-1.5
+				class="flex-1 min-h-0 min-w-0 flex flex-col pt-0
 					{tabNeedsScroll(tab) ? 'overflow-y-auto overflow-x-hidden amcf-card-scroll' : 'overflow-hidden'}"
 			>
 				<!-- Inactive tab content stays mounted (only hidden), so tell nested modules whether they are shown. -->
