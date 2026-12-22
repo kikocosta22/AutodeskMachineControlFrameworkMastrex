@@ -37,6 +37,27 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #define SCHEMA_PROPRIETARYTOOLPATHATTACHMENT "http://schemas.microsoft.com/3dmanufacturing/2019/05/proprietarytoolpath"
 
+namespace {
+
+	bool toolpathLayerHasPoints(Lib3MF::PToolpathLayerReader p3MFLayerData)
+	{
+		if (p3MFLayerData.get() == nullptr)
+			return false;
+
+		uint32_t nSegmentCount = p3MFLayerData->GetSegmentCount();
+		for (uint32_t nSegmentIndex = 0; nSegmentIndex < nSegmentCount; nSegmentIndex++) {
+			Lib3MF::eToolpathSegmentType eType = Lib3MF::eToolpathSegmentType::Unknown;
+			uint32_t nPointCount = 0;
+			p3MFLayerData->GetSegmentInfo(nSegmentIndex, eType, nPointCount);
+			if (nPointCount > 0)
+				return true;
+		}
+
+		return false;
+	}
+
+}
+
 namespace AMC {
 
 	CToolpathEntity::CToolpathEntity(LibMCData::PDataModel pDataModel, const std::string& sStorageStreamUUID, Lib3MF::PWrapper p3MFWrapper, const std::string& sDebugName, bool bAllowEmptyToolpath, const std::set<std::string>& attachmentRelationsToRead)
@@ -186,7 +207,7 @@ namespace AMC {
 		double dUnits = m_pToolpath->GetUnits();
 
 		auto p3MFLayerData = m_pToolpath->ReadLayerData(nLayerIndex);
-		cacheLayerContent_Unsafe(nLayerIndex, p3MFLayerData->GetSegmentCount() > 0);
+		cacheLayerContent_Unsafe(nLayerIndex, toolpathLayerHasPoints(p3MFLayerData));
 
 		auto nZValue = m_pToolpath->GetLayerZMax(nLayerIndex);
 		return std::make_shared<CToolpathLayerData> (m_pToolpath, p3MFLayerData, dUnits, nZValue, m_sDebugName, m_CustomSegmentAttributes, excludedPartUUIDs);
@@ -213,7 +234,7 @@ namespace AMC {
 			return (m_LayerContentCache[nLayerIndex] == eToolpathLayerContent::NonEmpty);
 
 		auto p3MFLayerData = m_pToolpath->ReadLayerData(nLayerIndex);
-		bool bHasSegments = (p3MFLayerData->GetSegmentCount() > 0);
+		bool bHasSegments = toolpathLayerHasPoints(p3MFLayerData);
 		cacheLayerContent_Unsafe(nLayerIndex, bHasSegments);
 
 		return bHasSegments;

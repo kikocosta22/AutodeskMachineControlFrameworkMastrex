@@ -296,9 +296,10 @@ namespace AMC {
 
 				case Lib3MF::eToolpathSegmentType::Loop:
 					segment.m_Type = LibMCEnv::eToolpathSegmentType::Polyline;
-					segment.m_PointCount = nPointCount + 1;
+					// A closed loop stores the start point again. An empty loop has no geometry.
+					segment.m_PointCount = (nPointCount > 0) ? (nPointCount + 1) : 0;
 					segment.m_PointStartIndex = nTotalPointCount;
-					nTotalPointCount += (nPointCount + 1);
+					nTotalPointCount += segment.m_PointCount;
 					break;
 
 				case Lib3MF::eToolpathSegmentType::Hatch:
@@ -401,8 +402,13 @@ namespace AMC {
 					std::vector<Lib3MF::sDiscretePosition2D> PointData;
 					p3MFLayer->GetSegmentPointDataDiscrete(segment.m_3MFSegmentIndex, PointData);
 
-					if ((uint32_t)(PointData.size() + 1) != segment.m_PointCount)
+					if (PointData.empty()) {
+						if (segment.m_PointCount != 0)
+							throw ELibMCCustomException(LIBMC_ERROR_INVALIDPOINTCOUNT, m_sDebugName);
+					}
+					else if ((uint32_t)(PointData.size() + 1) != segment.m_PointCount) {
 						throw ELibMCCustomException(LIBMC_ERROR_INVALIDPOINTCOUNT, m_sDebugName);
+					}
 
 					if (segment.m_PointCount > 0) {
 
