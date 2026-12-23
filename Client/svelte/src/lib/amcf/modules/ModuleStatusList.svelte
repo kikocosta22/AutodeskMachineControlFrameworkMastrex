@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { getContext } from 'svelte';
 	import { useModuleTick } from '$lib/amcf/poll.svelte';
+	import { jobProgressPercent } from '$lib/amcf/jobProgress';
 
 	let { module }: { module: any; app?: any } = $props();
 	const poll = useModuleTick(() => module);
@@ -9,15 +10,19 @@
 	let visible = $derived.by(() => { poll.v; return module.visible !== false; });
 	let title = $derived.by(() => { poll.v; return module.title || ''; });
 	let rows = $derived.by(() => { poll.v; return [...(module.rows || [])]; });
-	let fill = $derived(fillFn ? fillFn() : false);
+	// Machine Control banner must stay fully readable; filling it clipped the lower rows.
+	let strip = $derived.by(() => { poll.v; return module.name === 'mcbannerlist'; });
+	let fill = $derived(!strip && (fillFn ? fillFn() : false));
+	let progressRows = $derived(rows.filter((row: any) => (row.display || '') === 'progress'));
+	let detailRows = $derived(rows.filter((row: any) => (row.display || '') !== 'progress'));
 
 	// Untitled dense lists stay two-column unless the card asks the list to fill.
 	// A titled list is an iOS Settings group and stays one column.
 	let useStatusGrid = $derived.by(() => {
 		poll.v;
-		if (title || fill) return false;
-		const labeled = rows.filter((r: any) => !!r.label);
-		const readings = rows.filter((r: any) => !r.label);
+		if (title || fill || strip) return false;
+		const labeled = detailRows.filter((r: any) => !!r.label);
+		const readings = detailRows.filter((r: any) => !r.label);
 		return readings.length === 0 && labeled.length >= 4;
 	});
 
@@ -124,15 +129,43 @@
 		{#if rows.length === 0}
 			<div class="text-[13px] text-muted-foreground py-1.5">{module.loadingtext || 'No status available.'}</div>
 		{:else}
+			{#each progressRows as row, index (`progress:${index}:${row.label}`)}
+				{@const percent = jobProgressPercent(row.value)}
+				{@const radius = 34}
+				{@const circumference = 2 * Math.PI * radius}
+				<div class="flex items-center gap-3 py-1.5 shrink-0">
+					<svg class="h-[84px] w-[84px] shrink-0 -rotate-90" viewBox="0 0 84 84" role="img" aria-label={`Job progress ${Math.round(percent)} percent`}>
+						<circle cx="42" cy="42" r={radius} fill="none" stroke="currentColor" class="text-border" stroke-width="8"/>
+						<circle
+							cx="42"
+							cy="42"
+							r={radius}
+							fill="none"
+							stroke="currentColor"
+							class="text-brand"
+							stroke-width="8"
+							stroke-linecap="round"
+							stroke-dasharray={circumference}
+							stroke-dashoffset={circumference * (1 - percent / 100)}
+						/>
+					</svg>
+					<div class="min-w-0">
+						<div class="text-[28px] font-semibold tabular-nums leading-none">{Math.round(percent)}%</div>
+						<div class="text-[12px] text-muted-foreground mt-1">{row.label || 'Progress'}</div>
+					</div>
+				</div>
+			{/each}
 			<div
 				class="min-w-0 min-h-0
-					{fill
-						? 'flex-1 flex flex-col overflow-hidden rounded-[12px] bg-background/55 dark:bg-black/25'
-						: useStatusGrid
-							? 'grid grid-cols-2 gap-x-4 gap-y-0'
-							: 'flex flex-col'}"
+					{strip
+						? 'grid grid-cols-2 sm:grid-cols-4 gap-2'
+						: fill
+							? 'flex-1 flex flex-col overflow-hidden rounded-[12px] bg-background/55 dark:bg-black/25'
+							: useStatusGrid
+								? 'grid grid-cols-2 gap-x-4 gap-y-0'
+								: 'flex flex-col'}"
 			>
-				{#each rows as row, index (`${index}:${row.label}`)}
+				{#each detailRows as row, index (`${index}:${row.label}`)}
 					{#if !row.label}
 						{@const reading = renderReading(row)}
 						<div class="py-0.5 leading-none col-span-full {fill ? 'flex-1 min-h-[40px] flex items-center px-3' : ''}">
@@ -143,6 +176,20 @@
 						</div>
 					{:else}
 						{@const r = renderRow(row)}
+						{#if strip}
+							<div class="min-w-0 rounded-[12px] bg-background/70 dark:bg-black/30 px-3 py-2 flex flex-col justify-center gap-1.5 min-h-[64px]">
+								<span class="text-[12px] font-medium text-foreground/80 leading-none truncate">{row.label}</span>
+								{#if r.pill}
+									<span
+										class="inline-flex items-center justify-center self-start rounded-full px-2.5 py-1 text-[13px] font-semibold tabular-nums max-w-full truncate"
+										style={r.style}
+										title={r.text}
+									>{r.text}</span>
+								{:else}
+									<span class="text-[15px] font-semibold tabular-nums leading-none truncate" title={r.text}>{r.text || '—'}</span>
+								{/if}
+							</div>
+						{:else}
 						<!-- iOS Settings-style row: label left, status right, aligned pills -->
 						<div
 							class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2
@@ -168,6 +215,7 @@
 								>{r.text}</span>
 							{/if}
 						</div>
+						{/if}
 					{/if}
 				{/each}
 			</div>

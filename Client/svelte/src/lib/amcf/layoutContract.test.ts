@@ -6,6 +6,7 @@ import {
 	cardFillsStatusLists,
 	orderedCardModules,
 } from './cardLayout.ts';
+import { jobProgressPercent } from './jobProgress.ts';
 
 /**
  * Layout contract helpers — keep page vs card scroll mutually exclusive
@@ -89,5 +90,12 @@ describe('Home and Library card fill contract', () => {
 		];
 		assert.equal(cardFillsButtons(modules), false);
 		assert.equal(cardChildLayout(modules[1], modules), 'shrink');
+	});
+
+	it('clamps job progress to a 0-100 ring', () => {
+		assert.equal(jobProgressPercent('42'), 42);
+		assert.equal(jobProgressPercent('140'), 100);
+		assert.equal(jobProgressPercent(''), 0);
+		assert.equal(jobProgressPercent('nope'), 0);
 	});
 });
