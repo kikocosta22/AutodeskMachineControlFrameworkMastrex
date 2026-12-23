@@ -1,5 +1,11 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import {
+	cardChildLayout,
+	cardFillsButtons,
+	cardFillsStatusLists,
+	orderedCardModules,
+} from './cardLayout.ts';
 
 /**
  * Layout contract helpers — keep page vs card scroll mutually exclusive
@@ -42,5 +48,46 @@ describe('HMI layout scroll contract', () => {
 		assert.equal(isWrapDistribution('wrap'), true);
 		assert.equal(isWrapDistribution('wrapping'), true);
 		assert.equal(isWrapDistribution('equal'), false);
+	});
+});
+
+describe('Home and Library card fill contract', () => {
+	it('pins upload modules above the build list', () => {
+		const ordered = orderedCardModules([
+			{ type: 'buildlist', uuid: 'list' },
+			{ type: 'upload', uuid: 'up' },
+		]);
+		assert.deepEqual(ordered.map((m) => m.type), ['upload', 'buildlist']);
+	});
+
+	it('lets a status-only card fill its list', () => {
+		const modules = [{ type: 'statuslist' }, { type: 'statusbanner', visible: false }];
+		assert.equal(cardFillsStatusLists(modules), true);
+		assert.equal(cardChildLayout(modules[0], modules), 'grow');
+	});
+
+	it('keeps status rows compact while a warning banner is visible', () => {
+		const modules = [{ type: 'statuslist' }, { type: 'statusbanner', visible: true }];
+		assert.equal(cardFillsStatusLists(modules), false);
+		assert.equal(cardChildLayout(modules[0], modules), 'shrink');
+	});
+
+	it('grows Home control tiles and keeps the Print action as a footer', () => {
+		const modules = [
+			{ type: 'buttongroup', buttons: [{}, {}, {}, {}] },
+			{ type: 'buttongroup', buttons: [{ variant: 'hero' }] },
+		];
+		assert.equal(cardFillsButtons(modules), true);
+		assert.equal(cardChildLayout(modules[0], modules), 'grow');
+		assert.equal(cardChildLayout(modules[1], modules), 'cta');
+	});
+
+	it('does not stretch a single short action row', () => {
+		const modules = [
+			{ type: 'statusbanner' },
+			{ type: 'buttongroup', buttons: [{}] },
+		];
+		assert.equal(cardFillsButtons(modules), false);
+		assert.equal(cardChildLayout(modules[1], modules), 'shrink');
 	});
 });

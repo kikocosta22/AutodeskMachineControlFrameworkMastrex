@@ -1,17 +1,21 @@
 <script lang="ts">
+	import { getContext } from 'svelte';
 	import { useModuleTick } from '$lib/amcf/poll.svelte';
 
 	let { module }: { module: any; app?: any } = $props();
 	const poll = useModuleTick(() => module);
+	const fillFn = getContext<(() => boolean) | undefined>('amcfFill');
 
 	let visible = $derived.by(() => { poll.v; return module.visible !== false; });
 	let title = $derived.by(() => { poll.v; return module.title || ''; });
 	let rows = $derived.by(() => { poll.v; return [...(module.rows || [])]; });
+	let fill = $derived(fillFn ? fillFn() : false);
 
-	// Untitled dense lists stay two-column. A titled list is an iOS Settings group and stays one column.
+	// Untitled dense lists stay two-column unless the card asks the list to fill.
+	// A titled list is an iOS Settings group and stays one column.
 	let useStatusGrid = $derived.by(() => {
 		poll.v;
-		if (title) return false;
+		if (title || fill) return false;
 		const labeled = rows.filter((r: any) => !!r.label);
 		const readings = rows.filter((r: any) => !r.label);
 		return readings.length === 0 && labeled.length >= 4;
@@ -113,23 +117,25 @@
 </script>
 
 {#if visible}
-	<div class="flex flex-col w-full min-w-0 gap-0.5 shrink-0">
+	<div class="flex flex-col w-full min-w-0 {fill ? 'h-full min-h-0 flex-1 gap-1.5' : 'gap-0.5 shrink-0'}">
 		{#if title}
-			<div class="hmi-label mb-0.5">{title}</div>
+			<div class="hmi-label mb-0.5 shrink-0 {fill ? 'px-1' : ''}">{title}</div>
 		{/if}
 		{#if rows.length === 0}
 			<div class="text-[13px] text-muted-foreground py-1.5">{module.loadingtext || 'No status available.'}</div>
 		{:else}
 			<div
-				class="min-w-0
-					{useStatusGrid
-						? 'grid grid-cols-2 gap-x-4 gap-y-0'
-						: 'flex flex-col'}"
+				class="min-w-0 min-h-0
+					{fill
+						? 'flex-1 flex flex-col overflow-hidden rounded-[12px] bg-background/55 dark:bg-black/25'
+						: useStatusGrid
+							? 'grid grid-cols-2 gap-x-4 gap-y-0'
+							: 'flex flex-col'}"
 			>
 				{#each rows as row, index (`${index}:${row.label}`)}
 					{#if !row.label}
 						{@const reading = renderReading(row)}
-						<div class="py-0.5 leading-none col-span-full">
+						<div class="py-0.5 leading-none col-span-full {fill ? 'flex-1 min-h-[40px] flex items-center px-3' : ''}">
 							<span class="hmi-telemetry" style={reading.style}>{reading.value || '—'}</span>
 							{#if reading.unit}
 								<span class="text-[12px] font-medium text-muted-foreground ml-1">{reading.unit}</span>
@@ -139,21 +145,25 @@
 						{@const r = renderRow(row)}
 						<!-- iOS Settings-style row: label left, status right, aligned pills -->
 						<div
-							class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-0.5
+							class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2
 								border-b border-border/40 last:border-b-0
-								{title ? 'min-h-[28px]' : 'min-h-[22px]'}"
+								{fill
+									? 'flex-1 min-h-[36px] px-3'
+									: title
+										? 'min-h-[28px] px-0.5'
+										: 'min-h-[22px] px-0.5'}"
 						>
-							<span class="{title ? 'text-[12px]' : 'text-[11px]'} text-muted-foreground leading-none truncate">{row.label}</span>
+							<span class="{fill ? 'text-[13px]' : title ? 'text-[12px]' : 'text-[11px]'} text-muted-foreground leading-none truncate">{row.label}</span>
 							{#if r.pill}
 								<span
-									class="inline-flex items-center justify-center rounded-full px-2 py-0.5 font-semibold tabular-nums shrink-0 max-w-[10rem] truncate
-										{title ? 'text-[11px]' : 'text-[10px]'}"
+									class="inline-flex items-center justify-center rounded-full px-2.5 py-0.5 font-semibold tabular-nums shrink-0 max-w-[11rem] truncate
+										{fill ? 'text-[12px] min-h-[22px]' : title ? 'text-[11px]' : 'text-[10px]'}"
 									style={r.style}
 									title={r.text}
 								>{r.text}</span>
 							{:else}
 								<span
-									class="{title ? 'text-[12px]' : 'text-[11px]'} tabular-nums text-right leading-none truncate max-w-[10rem]"
+									class="{fill ? 'text-[15px] font-semibold' : title ? 'text-[12px]' : 'text-[11px]'} tabular-nums text-right leading-none truncate max-w-[12rem]"
 									title={r.text}
 								>{r.text}</span>
 							{/if}
