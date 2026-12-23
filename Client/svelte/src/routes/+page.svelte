@@ -10,6 +10,8 @@
 	import FirstRunPage from '$lib/amcf/FirstRunPage.svelte';
 	import Snackbar from '$lib/amcf/Snackbar.svelte';
 	import MdiIcon from '$lib/amcf/MdiIcon.svelte';
+	import CameraWindow from '$lib/amcf/CameraWindow.svelte';
+	import { findLiveCameraStreamUUID, openCameraWindow, readCameraWindowRequest } from '$lib/amcf/cameraFeed';
 
 	import Menu from '@lucide/svelte/icons/menu';
 	import PanelLeftClose from '@lucide/svelte/icons/panel-left-close';
@@ -20,6 +22,7 @@
 	import Sun from '@lucide/svelte/icons/sun';
 	import Moon from '@lucide/svelte/icons/moon';
 	import Wifi from '@lucide/svelte/icons/wifi';
+	import Video from '@lucide/svelte/icons/video';
 
 	// @ts-ignore — core JS has no type declarations yet
 	import AMCApplication from '@core/common/AMCApplication.js';
@@ -36,6 +39,9 @@
 	let railExpanded = $state(true);
 	let isLargeScreen = $state(false);
 	const RAIL_PREF_KEY = 'mastrex.railExpanded';
+	let cameraWindowMode = $state(false);
+	let cameraWindowStream = $state('');
+	let cameraPopupBlocked = $state(false);
 
 	const poll: PollTick = initPollTick();
 	const moduleChanges = initModuleChanges();
@@ -188,6 +194,14 @@
 	}
 
 	onMount(() => {
+		const cameraRequest = readCameraWindowRequest(window.location.search);
+		cameraWindowMode = cameraRequest.active;
+		cameraWindowStream = cameraRequest.streamUUID;
+		if (cameraWindowMode) {
+			document.title = 'Mastrex camera';
+			return;
+		}
+
 		restoreHighContrastPreference();
 		theme.dark = restoreDarkModePreference('system');
 
@@ -250,6 +264,13 @@
 		}
 	}
 
+	function handleOpenCameraWindow () {
+		cameraPopupBlocked = false;
+		const popup = openCameraWindow(findLiveCameraStreamUUID(app));
+		if (!popup)
+			cameraPopupBlocked = true;
+	}
+
 	function reloadPage () {
 		if (app) {
 			app.performLogout();
@@ -275,8 +296,12 @@
 	}
 </script>
 
+<!-- Detached camera window: stays open while the operator uses the other pages. -->
+{#if cameraWindowMode}
+	<CameraWindow streamUUID={cameraWindowStream} />
+
 <!-- Loading -->
-{#if status === 'initial'}
+{:else if status === 'initial'}
 	<div class="flex-1 flex items-center justify-center bg-white dark:bg-black">
 		<div class="animate-spin h-8 w-8 border-2 border-black dark:border-white border-t-transparent dark:border-t-transparent rounded-full"></div>
 	</div>
@@ -326,6 +351,22 @@
 		</div>
 
 		<div class="flex items-center gap-1.5 justify-self-end">
+			<Tooltip.Root>
+				<Tooltip.Trigger>
+					{#snippet child({ props })}
+						<button
+							{...props}
+							class="grid place-items-center h-9 w-9 rounded-lg bg-secondary text-foreground/85 hover:text-foreground hover:bg-accent transition-colors"
+							onclick={handleOpenCameraWindow}
+							aria-label="Open camera window"
+						>
+							<Video class="h-4 w-4" />
+						</button>
+					{/snippet}
+				</Tooltip.Trigger>
+				<Tooltip.Content>Open camera window</Tooltip.Content>
+			</Tooltip.Root>
+
 			<Tooltip.Root>
 				<Tooltip.Trigger>
 					{#snippet child({ props })}
@@ -523,6 +564,9 @@
 			<strong class="text-[12px] font-semibold truncate">{activeMenuItem?.caption || appName}</strong>
 			<span class="text-[11px] text-muted-foreground truncate hidden sm:inline">{activeMenuItem?.description || 'Ready'}</span>
 		</div>
+		{#if cameraPopupBlocked}
+			<span class="text-[11px] text-amber-600 shrink-0">Allow pop-ups to open the camera window.</span>
+		{/if}
 		{#if copyright}
 			<div class="text-[11px] text-muted-foreground shrink-0">&copy; {copyright}</div>
 		{/if}
