@@ -50,6 +50,7 @@ export default class AMCUpload extends Common.AMCObject {
 		this.sha256sum = Common.nullToken ();
 		this.successEvent = "";
 		this.failureEvent = "";
+		this.uploadContext = "build";
 		
 		this.fileToUpload = itemState.getChosenFile ();
 		this.fileName = Assert.StringValue (this.fileToUpload.name);

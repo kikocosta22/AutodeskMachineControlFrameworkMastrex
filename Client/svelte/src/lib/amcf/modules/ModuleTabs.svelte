@@ -53,7 +53,7 @@
 					{tabNeedsScroll(tab) ? 'overflow-y-auto overflow-x-hidden amcf-card-scroll' : 'overflow-hidden'}"
 			>
 				<!-- Inactive tab content stays mounted (only hidden), so tell nested modules whether they are shown. -->
-				<div class="flex-1 min-h-0 min-w-0 h-full flex flex-col">
+				<div class="min-w-0 flex flex-col {tabNeedsScroll(tab) ? '' : 'flex-1 min-h-0 h-full'}">
 					<DisplayScope active={activeTab === tab.uuid}>
 						<ModuleFactory module={tab} {app} />
 					</DisplayScope>

@@ -128,6 +128,8 @@ export default class AMCUploadState extends Common.AMCObject {
 			else if (name.endsWith (".csv")) this.mimeType = "text/csv";
 			else if (name.endsWith (".png")) this.mimeType = "image/png";
 			else if (name.endsWith (".jpg") || name.endsWith (".jpeg")) this.mimeType = "image/jpeg";
+			else if (name.endsWith (".stl")) this.mimeType = "model/stl";
+			else if (name.endsWith (".htmjob") || name.endsWith (".htmjob.zip") || name.endsWith (".zip")) this.mimeType = "application/htmjob";
 			else this.mimeType = "application/octet-stream";
 		}
 	}

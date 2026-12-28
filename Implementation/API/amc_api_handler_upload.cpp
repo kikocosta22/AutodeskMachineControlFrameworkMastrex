@@ -197,6 +197,22 @@ void CAPIHandler_Upload::handleInitUploadRequest(CJSONWriter& writer, const uint
 
 		checkMachineConfigurationAssetUpload(findMappedAssetDefinition(sSchema, sPath), sName, sMimeType, nSize);
 	}
+	else if ((sContext == "stl") || (sContext == "htmjob")) {
+		std::string sLowerName = AMCCommon::CUtils::toLowerString(sName);
+		if (sContext == "stl") {
+			if ((sLowerName.length() < 4) || (sLowerName.substr(sLowerName.length() - 4) != ".stl"))
+				throw ELibMCInterfaceException(LIBMC_ERROR_CONTENTTYPENOTACCEPTED);
+			sMimeType = "model/stl";
+		}
+		else {
+			bool bHtmjob = (sLowerName.length() >= 7) && (sLowerName.substr(sLowerName.length() - 7) == ".htmjob");
+			bool bHtmjobZip = (sLowerName.length() >= 11) && (sLowerName.substr(sLowerName.length() - 11) == ".htmjob.zip");
+			bool bZip = (sLowerName.length() >= 4) && (sLowerName.substr(sLowerName.length() - 4) == ".zip");
+			if (!bHtmjob && !bHtmjobZip && !bZip)
+				throw ELibMCInterfaceException(LIBMC_ERROR_CONTENTTYPENOTACCEPTED);
+			sMimeType = "application/htmjob";
+		}
+	}
 	else {
 		if (!pStorage->ContentTypeIsAccepted(sMimeType))
 			throw ELibMCInterfaceException(LIBMC_ERROR_CONTENTTYPENOTACCEPTED);
@@ -275,7 +291,7 @@ void CAPIHandler_Upload::handleFinishUploadRequest(CJSONWriter& writer, const ui
 
 		writer.addString(AMC_API_KEY_UPLOAD_CONTEXTUUID, sBuildUUID);
 	}
-	else if (sContext == "image") {
+	else if ((sContext == "image") || (sContext == "stl") || (sContext == "htmjob")) {
 		writer.addString(AMC_API_KEY_UPLOAD_CONTEXTUUID, sUUID);
 	}
 	else if (sContext == "machineconfigurationasset") {

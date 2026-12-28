@@ -57,6 +57,8 @@ export default class AMCApplicationModule_Upload extends Common.AMCApplicationMo
 		if (!this.acceptedtypes) {
 			if (this.uploadclass === "build")  this.acceptedtypes = ".3mf";
 			if (this.uploadclass === "image")  this.acceptedtypes = ".png,.jpg";
+			if (this.uploadclass === "stl")  this.acceptedtypes = ".stl";
+			if (this.uploadclass === "htmjob")  this.acceptedtypes = ".htmjob,.htmjob.zip,.zip";
 		}
 
 		this.state = new AMCUploadState (this.uuid);

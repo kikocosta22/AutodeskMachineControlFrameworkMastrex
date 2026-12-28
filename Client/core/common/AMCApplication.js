@@ -636,6 +636,7 @@ export default class AMCApplication extends Common.AMCObject {
 			legacy.cardcolor = attrs.cardcolor || "";
 			legacy.spacing = attrs.spacing || 0;
 			legacy.elevation = attrs.elevation || 2;
+			legacy.scrollbars = (attrs.scrollbars === true || attrs.scrollbars === 1 || attrs.scrollbars === "1" || attrs.scrollbars === "true");
 			if (attrs.cssstyle) legacy.cssstyle = attrs.cssstyle;
 			legacy.modules = subs.map(sub => this._normalizeV2ToLegacy(sub));
 
@@ -1952,7 +1953,7 @@ export default class AMCApplication extends Common.AMCObject {
 					
                     return application.axiosPostRequest("/upload/" + uploadObject.streamuuid + "/finish", {
                         "streamuuid": uploadObject.streamuuid,
-						"context": "build",
+						"context": uploadObject.uploadContext || "build",
                         "sha256": checkSum
                     }, { timeout: UPLOAD_FINISH_TIMEOUT_MS })
                     .then(resultUploadFinish => {
@@ -2031,6 +2032,7 @@ export default class AMCApplication extends Common.AMCObject {
                 let streamuuid = Assert.UUIDValue (resultUploadInit.data.streamuuid);
 												
 				let currentUpload = new AMCUpload (itemState, streamuuid);
+				currentUpload.uploadContext = "build";
 				currentUpload.setSuccessEvent (successEventName);
 				currentUpload.setFailureEvent (failureEventName);
 				
@@ -2042,6 +2044,41 @@ export default class AMCApplication extends Common.AMCObject {
                 itemState.failUpload (err);
 /*                if (failureeventname)
                     this.triggerUIEvent(failureeventname, itemuuid, {}); */
+            });
+		
+    }
+
+
+    performSourceUpload(itemState, contextName, successEventName, failureEventName) {
+		
+		Assert.ObjectInstance (itemState, "amcUploadState");
+		Assert.StringValue (contextName);
+		
+		let chosenfile = itemState.getChosenFile ();	
+							
+		this.axiosPostRequest("/upload/", {
+			"context": contextName,
+            "name": chosenfile.name,
+            "size": chosenfile.size,
+            "mimetype": itemState.getMimeType (),
+        })
+
+            .then(resultUploadInit => {
+				
+				Assert.ObjectValue (resultUploadInit);
+				Assert.ObjectValue (resultUploadInit.data);				
+                let streamuuid = Assert.UUIDValue (resultUploadInit.data.streamuuid);
+												
+				let currentUpload = new AMCUpload (itemState, streamuuid);
+				currentUpload.uploadContext = contextName;
+				currentUpload.setSuccessEvent (successEventName);
+				currentUpload.setFailureEvent (failureEventName);
+				
+				currentUpload.readChunk (this, this.onJobUploadChunkSuccess);
+				
+			})
+            .catch(err => {
+                itemState.failUpload (err);
             });
 		
     }
@@ -2368,7 +2405,8 @@ export default class AMCApplication extends Common.AMCObject {
         if (eventParameters)
             requestBody["parameters"] = eventParameters;
 
-        this.axiosPostRequest("/event", requestBody)
+        // PLC commands such as Cancel prepare can run longer than the default 10 s request timeout.
+        return this.axiosPostRequest("/event", requestBody, { timeout: 90000 })
         .then(resultHandleEvent => {
 			if (resultHandleEvent.data && resultHandleEvent.data.actions)
 				this.processClientActions(resultHandleEvent.data.actions);

@@ -12,12 +12,22 @@
 	let statusMessage = $state('');
 	let uploadProgress = $state(0);
 
-	let acceptedTypes = $derived(module.acceptedtypes || (module.uploadclass === 'image' ? '.png,.jpg' : '.3mf'));
+	let acceptedTypes = $derived(
+		module.acceptedtypes
+			|| (module.uploadclass === 'image' ? '.png,.jpg'
+				: module.uploadclass === 'stl' ? '.stl'
+				: module.uploadclass === 'htmjob' ? '.htmjob,.htmjob.zip,.zip'
+				: '.3mf')
+	);
 	let caption = $derived.by(() => {
 		poll.v;
 		const raw = (module.uploadcaption || module.caption || '').toString().trim();
-		if (!raw || /select .+ upload/i.test(raw))
-			return module.uploadclass === 'image' ? 'Upload image' : 'Upload 3MF file';
+		if (!raw || /select .+ upload/i.test(raw)) {
+			if (module.uploadclass === 'image') return 'Upload image';
+			if (module.uploadclass === 'stl') return 'Upload STL file';
+			if (module.uploadclass === 'htmjob') return 'Upload HTMJOB file';
+			return 'Upload 3MF file';
+		}
 		return raw;
 	});
 	let inputId = $derived(`upload-${module.uuid}`);
@@ -50,6 +60,8 @@
 		try {
 			if (module.uploadclass === 'image')
 				app.performImageUpload(module.state, module.uploadsuccessevent, module.uploadfailureevent);
+			else if (module.uploadclass === 'stl' || module.uploadclass === 'htmjob')
+				app.performSourceUpload(module.state, module.uploadclass, module.uploadsuccessevent, module.uploadfailureevent);
 			else
 				app.performJobUpload(module.state, module.uploadsuccessevent, module.uploadfailureevent);
 		} catch (e) {

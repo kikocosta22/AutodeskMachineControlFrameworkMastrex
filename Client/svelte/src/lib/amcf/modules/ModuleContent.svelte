@@ -82,7 +82,7 @@
 		</div>
 	</fieldset>
 {:else if visible && isCard}
-	<Card.Root class="flex flex-col h-full min-h-0 min-w-0 rounded-[var(--amcf-radius-card)] {cardClass}" style={cardStyle}>
+	<Card.Root class="flex flex-col min-w-0 rounded-[var(--amcf-radius-card)] {wantsScroll ? '' : 'h-full min-h-0'} {cardClass}" style={cardStyle}>
 		{#if title}
 			<Card.Header class="pb-0 shrink-0 {isCompactCard ? 'px-3' : 'px-3.5'}">
 				<Card.Title class={isCompactCard ? 'hmi-label !font-medium' : 'hmi-card-title'}>{title}</Card.Title>
@@ -91,7 +91,7 @@
 				{/if}
 			</Card.Header>
 		{/if}
-		<Card.Content class="flex-1 min-h-0 min-w-0 {bodyOverflow} flex flex-col gap-2 justify-start {isCompactCard ? 'px-3' : 'px-3.5'}">
+		<Card.Content class="min-w-0 {wantsScroll ? '' : 'flex-1 min-h-0'} {bodyOverflow} flex flex-col gap-2 justify-start {isCompactCard ? 'px-3' : 'px-3.5'}">
 			{@render moduleStack()}
 		</Card.Content>
 	</Card.Root>

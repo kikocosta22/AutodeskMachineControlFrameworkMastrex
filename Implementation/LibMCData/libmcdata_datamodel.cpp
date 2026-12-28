@@ -121,6 +121,13 @@ void CDataModel::InitialiseDatabase(const std::string & sDataDirectory, const Li
     m_pStorageState->addAcceptedContent("image/png");
     m_pStorageState->addAcceptedContent("image/jpeg");
     m_pStorageState->addAcceptedContent("application/amcf-discretefield2d");
+    m_pStorageState->addAcceptedContent("model/stl");
+    m_pStorageState->addAcceptedContent("application/sla");
+    m_pStorageState->addAcceptedContent("application/vnd.ms-pki.stl");
+    m_pStorageState->addAcceptedContent("application/htmjob");
+    m_pStorageState->addAcceptedContent("application/zip");
+    m_pStorageState->addAcceptedContent("application/x-zip-compressed");
+    m_pStorageState->addAcceptedContent("application/octet-stream");
 
     m_pStorageState->addAcceptedContent("image/png");
     m_pStorageState->addAcceptedContent("image/jpeg");

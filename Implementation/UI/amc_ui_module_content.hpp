@@ -73,6 +73,7 @@ namespace AMC {
 		uint32_t m_nNamingIDCounter;
 
 		bool m_bVisible;
+		bool m_bScrollbars;
 
 		std::map<std::string, PUIModule> m_SubModuleMap;
 		std::vector<PUIModule> m_SubModules;

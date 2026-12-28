@@ -54,6 +54,7 @@ export default class AMCApplicationModule_Content extends Common.AMCApplicationM
 		this.spacing    = parseInt (moduleJSON.spacing)   || 0;
 		this.elevation  = parseInt (moduleJSON.elevation) || 2;
 		this.cardcolor  = moduleJSON.cardcolor  || "";
+		this.scrollbars = (moduleJSON.scrollbars === true || moduleJSON.scrollbars === 1 || moduleJSON.scrollbars === "1" || moduleJSON.scrollbars === "true");
 
 		this.modules = [];
 
@@ -115,6 +116,8 @@ export default class AMCApplicationModule_Content extends Common.AMCApplicationM
 			this.spacing = parseInt (attrs.spacing) || 0;
 		if (attrs.elevation !== undefined)
 			this.elevation = parseInt (attrs.elevation) || 2;
+		if (attrs.scrollbars !== undefined)
+			this.scrollbars = (attrs.scrollbars === true || attrs.scrollbars === 1 || attrs.scrollbars === "1" || attrs.scrollbars === "true");
 		return true;
 	}
 	

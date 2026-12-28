@@ -82,6 +82,9 @@ CUIModule_Content::CUIModule_Content(pugi::xml_node& xmlNode, const std::string&
 	else
 		m_bVisible = true;
 
+	auto scrollbarsAttrib = xmlNode.attribute("scrollbars");
+	m_bScrollbars = !scrollbarsAttrib.empty() && scrollbarsAttrib.as_bool();
+
 	auto cardStyleAttrib = xmlNode.attribute("cardstyle");
 	m_sCardStyle = cardStyleAttrib.empty() ? "none" : cardStyleAttrib.as_string();
 
@@ -132,12 +135,15 @@ CUIModule_Content::CUIModule_Content(pugi::xml_node& xmlNode, const std::string&
 	// state-machine expressions (sync:visible="main.jobinfo.isactive").
 	// Default is "1" (visible) when the attribute is absent.
 	CUIExpression visibleExpr(xmlNode, "visible", "1");
+	CUIExpression scrollbarsExpr;
+	scrollbarsExpr.setFixedValue(m_bScrollbars ? "1" : "0");
 
 	registerStringAttribute("headline", headlineExpr);
 	registerStringAttribute("caption", captionExpr);
 	registerStringAttribute("title", titleExpr);
 	registerStringAttribute("subtitle", subtitleExpr);
 	registerBoolAttribute("visible", visibleExpr);
+	registerBoolAttribute("scrollbars", scrollbarsExpr);
 
 	CUIExpression cardStyleExpr;
 	cardStyleExpr.setFixedValue(m_sCardStyle);
