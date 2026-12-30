@@ -48,7 +48,7 @@
 {#if visible}
 	<!-- Filename-first rows: no separate date column that clips in a narrow library pane. -->
 	<div class="w-full h-full flex-1 min-h-0 flex flex-col border rounded-[12px] overflow-hidden bg-card min-w-0">
-		<ScrollArea class="flex-1 min-h-0">
+		<ScrollArea class="flex-1 min-h-0" type="auto">
 			{#if entries.length === 0}
 				<div class="text-center py-6 text-muted-foreground text-[13px] px-3">
 					{loaded ? 'No builds available.' : (module.loadingtext || 'Loading…')}

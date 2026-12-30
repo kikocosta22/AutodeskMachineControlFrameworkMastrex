@@ -15,6 +15,21 @@ export const FILL_MODULE_TYPES = new Set([
 	'alertlist',
 ]);
 
+const NESTED_FILL_TYPES = new Set(['buildlist', 'partlist']);
+
+function holdsNestedList(child: any): boolean {
+	return child?.type === 'content' && (child.modules || []).some((m: any) => NESTED_FILL_TYPES.has(m?.type));
+}
+
+/**
+ * Scrollable cards grow with their content so a tab pane can scroll them. A grid cell clips
+ * instead, so a grid card hosting nested lists (the 3MF viewer) stays bounded to its cell.
+ */
+export function cardGrowsWithContent(module: any, wantsScroll: boolean): boolean {
+	if (!wantsScroll) return false;
+	return !(Number(module?.columnstart) > 0 && (module.modules || []).some(holdsNestedList));
+}
+
 const LIST_CARD_TYPES = new Set(['statuslist', 'statusbanner']);
 const ACTION_CARD_TYPES = new Set(['buttongroup', 'statusbanner']);
 
@@ -49,6 +64,8 @@ export type CardChildLayout = 'grow' | 'cta' | 'shrink';
 export function cardChildLayout(child: any, modules: any[]): CardChildLayout {
 	if (!child) return 'shrink';
 	if (FILL_MODULE_TYPES.has(child.type)) return 'grow';
+	// A nested group holding a list needs the leftover height so the list scrolls itself.
+	if (holdsNestedList(child)) return 'grow';
 	if (child.type === 'statuslist' && cardFillsStatusLists(modules)) return 'grow';
 	if (child.type === 'buttongroup' && cardFillsButtons(modules)) {
 		const groups = modules.filter((m) => m?.type === 'buttongroup');

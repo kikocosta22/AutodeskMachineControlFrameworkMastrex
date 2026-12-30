@@ -4,6 +4,7 @@
 	import { useModuleTick } from '$lib/amcf/poll.svelte';
 	import {
 		cardChildLayout,
+		cardGrowsWithContent,
 		cardHasInternalFill,
 		orderedCardModules,
 	} from '$lib/amcf/cardLayout';
@@ -45,12 +46,15 @@
 		poll.v;
 		return module.scrollbars === true || module.scrollbars === 1 || module.scrollbars === '1';
 	});
+	let growsWithContent = $derived(cardGrowsWithContent(module, wantsScroll));
 	let bodyOverflow = $derived((wantsScroll && !fillsInternally) || (fillsInternally && hasBanners)
 		? 'overflow-y-auto overflow-x-hidden amcf-card-scroll'
 		: 'overflow-hidden');
 
 	function slotClass(child: any): string {
 		const layout = cardChildLayout(child, modules);
+		// A hidden nested group renders nothing and must not take up space.
+		if (layout === 'grow' && child?.type === 'content') return 'flex-1 min-h-0 [&:not(:has(>*))]:hidden';
 		if (layout === 'grow') return 'flex-1 min-h-0';
 		if (layout === 'cta') return 'shrink-0 mt-auto';
 		return 'shrink-0';
@@ -82,7 +86,7 @@
 		</div>
 	</fieldset>
 {:else if visible && isCard}
-	<Card.Root class="flex flex-col min-w-0 rounded-[var(--amcf-radius-card)] {wantsScroll ? '' : 'h-full min-h-0'} {cardClass}" style={cardStyle}>
+	<Card.Root class="flex flex-col min-w-0 rounded-[var(--amcf-radius-card)] {growsWithContent ? '' : 'h-full min-h-0'} {cardClass}" style={cardStyle}>
 		{#if title}
 			<Card.Header class="pb-0 shrink-0 {isCompactCard ? 'px-3' : 'px-3.5'}">
 				<Card.Title class={isCompactCard ? 'hmi-label !font-medium' : 'hmi-card-title'}>{title}</Card.Title>
@@ -91,7 +95,7 @@
 				{/if}
 			</Card.Header>
 		{/if}
-		<Card.Content class="min-w-0 {wantsScroll ? '' : 'flex-1 min-h-0'} {bodyOverflow} flex flex-col gap-2 justify-start {isCompactCard ? 'px-3' : 'px-3.5'}">
+		<Card.Content class="min-w-0 {growsWithContent ? '' : 'flex-1 min-h-0'} {bodyOverflow} flex flex-col gap-2 justify-start {isCompactCard ? 'px-3' : 'px-3.5'}">
 			{@render moduleStack()}
 		</Card.Content>
 	</Card.Root>

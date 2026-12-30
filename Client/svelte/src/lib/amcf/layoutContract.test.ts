@@ -4,6 +4,7 @@ import {
 	cardChildLayout,
 	cardFillsButtons,
 	cardFillsStatusLists,
+	cardGrowsWithContent,
 	orderedCardModules,
 } from './cardLayout.ts';
 import { jobProgressPercent } from './jobProgress.ts';
@@ -90,6 +91,24 @@ describe('Home and Library card fill contract', () => {
 		];
 		assert.equal(cardFillsButtons(modules), false);
 		assert.equal(cardChildLayout(modules[1], modules), 'shrink');
+	});
+
+	it('bounds a grid card with nested lists but lets tab cards grow', () => {
+		const modules = [{ type: 'content', modules: [{ type: 'buildlist' }] }];
+		assert.equal(cardGrowsWithContent({ columnstart: 2, modules }, true), false);
+		assert.equal(cardGrowsWithContent({ modules }, true), true);
+		assert.equal(cardGrowsWithContent({ columnstart: 1, modules: [{ type: 'form' }] }, true), true);
+		assert.equal(cardGrowsWithContent({}, false), false);
+	});
+
+	it('gives nested list groups the leftover height', () => {
+		const select = { type: 'content', modules: [{ type: 'upload' }, { type: 'buildlist' }] };
+		const details = { type: 'content', modules: [{ type: 'partlist' }] };
+		const actions = { type: 'content', modules: [{ type: 'buttongroup' }] };
+		const modules = [select, details, actions];
+		assert.equal(cardChildLayout(select, modules), 'grow');
+		assert.equal(cardChildLayout(details, modules), 'grow');
+		assert.equal(cardChildLayout(actions, modules), 'shrink');
 	});
 
 	it('clamps job progress to a 0-100 ring', () => {
