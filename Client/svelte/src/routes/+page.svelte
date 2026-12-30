@@ -6,12 +6,15 @@
 	import * as Tooltip from '$lib/components/ui/tooltip/index.js';
 	import * as Dialog from '$lib/components/ui/dialog/index.js';
 	import ModuleFactory from '$lib/amcf/ModuleFactory.svelte';
+	import VulcanPrepare from '$lib/amcf/VulcanPrepare.svelte';
+	import HomeDashboard from '$lib/amcf/HomeDashboard.svelte';
 	import LoginPage from '$lib/amcf/LoginPage.svelte';
 	import FirstRunPage from '$lib/amcf/FirstRunPage.svelte';
 	import Snackbar from '$lib/amcf/Snackbar.svelte';
 	import MdiIcon from '$lib/amcf/MdiIcon.svelte';
 	import CameraWindow from '$lib/amcf/CameraWindow.svelte';
 	import { findLiveCameraStreamUUID, openCameraWindow, readCameraWindowRequest } from '$lib/amcf/cameraFeed';
+	import { prepareStatus, startPrepareStatusPoll, stopPrepareStatusPoll } from '$lib/amcf/prepareStatus.svelte';
 
 	import Menu from '@lucide/svelte/icons/menu';
 	import PanelLeftClose from '@lucide/svelte/icons/panel-left-close';
@@ -36,12 +39,13 @@
 	let app: any = $state(null);
 	let drawerOpen = $state(false);
 	// Expanded rail shows captions; collapsed keeps icon + tooltip. Preference is remembered.
-	let railExpanded = $state(true);
+	let railExpanded = $state(false);
 	let isLargeScreen = $state(false);
 	const RAIL_PREF_KEY = 'mastrex.railExpanded';
 	let cameraWindowMode = $state(false);
 	let cameraWindowStream = $state('');
 	let cameraPopupBlocked = $state(false);
+	let online = $state(typeof navigator === 'undefined' ? true : navigator.onLine);
 
 	const poll: PollTick = initPollTick();
 	const moduleChanges = initModuleChanges();
@@ -219,6 +223,10 @@
 		isSmallScreen = !smMql.matches;
 		smMql.addEventListener('change', handleSmallScreenChange);
 
+		online = navigator.onLine;
+		window.addEventListener('online', handleNetworkChange);
+		window.addEventListener('offline', handleNetworkChange);
+
 		let baseURL = '/api';
 		if (import.meta.env.DEV) {
 			baseURL = 'http://localhost:8869/api';
@@ -233,16 +241,24 @@
 		app.retrieveConfiguration(null);
 
 		setTimeout(bumpTick, INITIAL_TICK_DELAY_MS);
+		startPrepareStatusPoll();
 	});
 
 	onDestroy(() => {
+		stopPrepareStatusPoll();
 		if (app) {
 			app.setFrontendChangeListener(null);
 			app.stopFrontendUpdates();
 		}
 		if (mql) mql.removeEventListener('change', handleScreenChange);
 		if (smMql) smMql.removeEventListener('change', handleSmallScreenChange);
+		window.removeEventListener('online', handleNetworkChange);
+		window.removeEventListener('offline', handleNetworkChange);
 	});
+
+	function handleNetworkChange () {
+		online = navigator.onLine;
+	}
 
 	function menuClick (item: any) {
 		if (item.targetpage) app.changePage(item.targetpage);
@@ -341,13 +357,19 @@
 			</button>
 		</div>
 
-		<div class="hidden sm:flex items-center justify-center gap-1.5 justify-self-center min-w-0 text-[13px]" aria-live="polite">
-			<Wifi class="h-3.5 w-3.5 opacity-90 shrink-0" />
-			<strong class="font-medium tracking-wide truncate">{appName}</strong>
-			<span class="text-success whitespace-nowrap">&bull; Online</span>
+		<div class="flex items-center justify-center gap-1.5 justify-self-center min-w-0 text-[13px]" aria-live="polite">
+			<strong class="font-medium tracking-wide truncate">MX150</strong>
+			<span class="text-muted-foreground whitespace-nowrap">Preview</span>
 			{#if userLogin}
 				<span class="text-muted-foreground truncate hidden md:inline">&middot; {userLogin}</span>
 			{/if}
+			<span
+				class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] {online ? 'bg-emerald-950 text-emerald-200' : 'bg-red-950 text-red-200'}"
+				title={online ? 'PC is connected to the network' : 'PC has no network connection'}
+			>
+				<Wifi class="h-3.5 w-3.5 shrink-0" />
+				{online ? 'Wi-Fi' : 'No Wi-Fi'}
+			</span>
 		</div>
 
 		<div class="flex items-center gap-1.5 justify-self-end">
@@ -475,7 +497,7 @@
 								{#snippet child({ props })}
 									<button
 										{...props}
-										class="grid place-items-center shrink-0 rounded-lg transition-colors
+										class="grid place-items-center shrink-0 rounded-2xl transition-colors
 											{active ? 'bg-primary text-primary-foreground shadow-sm' : 'text-sidebar-foreground hover:text-foreground hover:bg-secondary/80'}"
 										style="width: var(--mx-nav); height: var(--mx-nav)"
 										onclick={() => menuClick(item)}
@@ -521,13 +543,23 @@
 					{@const fillsPage = modules.length === 1}
 					<div
 						class="absolute inset-0 lg:right-3 p-1.5 lg:pl-0 lg:pr-2 flex flex-col gap-2
-							{fillsPage ? 'overflow-hidden' : 'overflow-y-auto overflow-x-hidden amcf-page-scroll'}"
+							{fillsPage || page.name === 'importbuildjob' || page.name === 'home' ? 'overflow-hidden' : 'overflow-y-auto overflow-x-hidden amcf-page-scroll'}"
 					>
-						{#each modules as mod (mod.uuid)}
-							<div class={fillsPage ? 'flex-1 min-h-0 min-w-0 flex flex-col' : 'shrink-0'}>
-								<ModuleFactory module={mod} {app} />
+						{#if page.name === 'importbuildjob'}
+							<div class="flex-1 min-h-0 min-w-0 flex flex-col">
+								<VulcanPrepare {page} {app} />
 							</div>
-						{/each}
+						{:else if page.name === 'home'}
+							<div class="flex-1 min-h-0 min-w-0 flex flex-col">
+								<HomeDashboard {page} {app} />
+							</div>
+						{:else}
+							{#each modules as mod (mod.uuid)}
+								<div class={fillsPage ? 'flex-1 min-h-0 min-w-0 flex flex-col' : 'shrink-0'}>
+									<ModuleFactory module={mod} {app} />
+								</div>
+							{/each}
+						{/if}
 					</div>
 				{/if}
 			{/each}
@@ -562,8 +594,16 @@
 	<footer class="flex items-center justify-between gap-3 border-t border-border bg-panel text-foreground px-3 sm:px-5 lg:px-6 py-1 shrink-0 h-8">
 		<div class="min-w-0 flex-1 flex items-baseline gap-2">
 			<strong class="text-[12px] font-semibold truncate">{activeMenuItem?.caption || appName}</strong>
-			<span class="text-[11px] text-muted-foreground truncate hidden sm:inline">{activeMenuItem?.description || 'Ready'}</span>
+			<span class="text-[11px] text-muted-foreground truncate hidden sm:inline">{activePage === 'home' || activePage === 'importbuildjob' ? '' : (activeMenuItem?.description || 'Ready')}</span>
 		</div>
+		{#if activePage !== 'importbuildjob'}
+			<span
+				class="text-[11px] truncate max-w-[46%] {prepareStatus.active || prepareStatus.error ? 'text-foreground' : 'text-muted-foreground'}"
+				title={prepareStatus.detail || prepareStatus.message}
+			>
+				{prepareStatus.message}
+			</span>
+		{/if}
 		{#if cameraPopupBlocked}
 			<span class="text-[11px] text-amber-600 shrink-0">Allow pop-ups to open the camera window.</span>
 		{/if}
