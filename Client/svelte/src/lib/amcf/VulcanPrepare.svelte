@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
 	import ModuleFactory from '$lib/amcf/ModuleFactory.svelte';
+	import FileArchive from '@lucide/svelte/icons/file-archive';
+	import Box from '@lucide/svelte/icons/box';
+	import Layers from '@lucide/svelte/icons/layers';
 	// @ts-ignore — core JS has no type declarations yet
 	import AMCUploadState from '@core/common/AMCImplementation_UploadState.js';
 	import { usePollTick } from '$lib/amcf/poll.svelte';
@@ -26,13 +29,13 @@
 	let { page, app }: { page: any; app: any } = $props();
 	const poll = usePollTick();
 
-	type View = 'library' | 'prepare' | 'report' | 'viewer';
-	type Phase = 'start' | 'convert' | 'viewer' | 'report' | 'run';
+	type View = 'library' | 'prepare' | 'convert' | 'report' | 'viewer';
+	type Phase = 'start' | 'convert' | 'viewer' | 'report';
 
 	let view = $state<View>('library');
 	let frameSrc = $state('');
 	let reportSrc = $state('');
-	let statusText = $state('Import a job, prepare an STL, or open the 3MF viewer.');
+	let statusText = $state('Import a job file, an STL or SLC, or a 3MF.');
 	let selectedName = $state('');
 	let selectedFile: File | null = $state(null);
 	let loadedName = $state('');
@@ -42,13 +45,14 @@
 	let loadedKind = $state('');
 	let vulcanJob: any = $state(null);
 	let converted3mf = $state(false);
+	let prepareSession = $state(false);
 	let filenameDraft = $state('');
-	let askFilename = $state(false);
 	let busy = $state(false);
 	let powderTimer: ReturnType<typeof setInterval> | null = null;
 	let progressTimer: ReturnType<typeof setInterval> | null = null;
 	let prepareFrame: HTMLIFrameElement | null = $state(null);
 	let fileInput: HTMLInputElement | null = $state(null);
+	let threeMfInput: HTMLInputElement | null = $state(null);
 	let presets: any[] = $state([]);
 	let presetId = $state('');
 	let cliMode = $state('parameters');
@@ -61,7 +65,6 @@
 	let progressLabel = $state('');
 	let progressDetail = $state('');
 	let expectedJobName = $state('');
-	let reportVisited = $state(false);
 	let progressEpoch = 0;
 	let openedExistingBuild = false;
 	let startingTool = $state(false);
@@ -73,6 +76,8 @@
 	let nativeGeometry = $state<LayerGeometry | null>(null);
 	let nativeReportStatus = $state('');
 	let nativeScanToken = 0;
+	let reportLoading = $state(false);
+	let reportPct = $state(0);
 
 	let buildSelected = $derived.by(() => {
 		poll.v;
@@ -110,11 +115,31 @@
 	let phase = $derived.by((): Phase => {
 		if (view === 'report') return 'report';
 		if (view === 'viewer') return 'viewer';
-		if (machineReady) return reportVisited ? 'run' : 'viewer';
-		if (vulcanJob) return 'convert';
+		if (view === 'convert') return 'convert';
 		return 'start';
 	});
 	let convertReady = $derived(!!vulcanJob && !machineReady);
+	let convertSourceName = $derived(loadedName || vulcanJob?.summary?.filename || 'this job');
+	let convertSourceFormat = $derived.by(() => {
+		const format = String(vulcanJob?.format || '').toLowerCase();
+		if (format === 'htmjob' || format === 'mjob') return format;
+		const name = convertSourceName.toLowerCase();
+		if (name.endsWith('.htmjob')) return 'htmjob';
+		if (name.endsWith('.mjob')) return 'mjob';
+		return loadedKind === 'stl' ? 'mjob' : 'job';
+	});
+	let convertSourceLabel = $derived(
+		convertSourceFormat === 'htmjob' ? 'HTMJOB' : convertSourceFormat === 'mjob' ? 'MJOB' : 'job'
+	);
+	let emptyLayerBadge = $derived.by(() => {
+		if (!machineReady)
+			return '';
+		if (emptyLayers.length)
+			return `Empty layers: ${formatLayerRanges(emptyLayers)}`;
+		if (emptyLayerScan && emptyLayerScan !== 'No empty layers' && emptyLayerScan !== 'Checking layers…')
+			return emptyLayerScan;
+		return '';
+	});
 	let jobLoaded = $derived(!!loadedName || !!vulcanJob || buildSelected);
 	let waiting = $derived(busy || !!progressLabel);
 
@@ -289,8 +314,8 @@
 	async function connectPrepare () {
 		try {
 			const token = await sessionToken();
-			frameSrc = `${prepareOrigin()}/prepare.html?v=15#${token}`;
-			reportSrc = `${prepareOrigin()}/prepare.html?v=15&view=report#${token}`;
+			frameSrc = `${prepareOrigin()}/prepare.html?v=19#${token}`;
+			reportSrc = `${prepareOrigin()}/prepare.html?v=19&view=report#${token}`;
 			prepareError = '';
 			try {
 				const items = await prepareGet('/api/process-library', token);
@@ -343,7 +368,8 @@
 		const height = Number(job?.summary?.layer_count) * Number(job?.summary?.layer_height_mm);
 		loadedHeight = Number.isFinite(height) ? `${height.toFixed(2)} mm` : '—';
 		converted3mf = false;
-		reportVisited = false;
+		reportLoading = false;
+		reportPct = 0;
 	}
 
 	function exchangeKind (name: string) {
@@ -461,7 +487,15 @@
 
 	function requestFilename (suggested: string) {
 		filenameDraft = stem(suggested);
-		askFilename = true;
+		view = 'convert';
+		statusText = 'Name the 3MF file.';
+	}
+
+	function cancelConvert () {
+		view = loadedKind === 'stl' ? 'prepare' : 'library';
+		statusText = loadedKind === 'stl'
+			? `${loadedName || 'Prepared job'} sliced. Convert to 3MF.`
+			: 'Import a job file, an STL or SLC, or a 3MF.';
 	}
 
 	async function closeCurrentBuild () {
@@ -478,7 +512,6 @@
 
 	async function confirmFilename () {
 		const name = safe3mfName(filenameDraft);
-		askFilename = false;
 		busy = true;
 		clearPrepareError();
 		setProgress(2, 'Converting to 3MF', name);
@@ -490,12 +523,13 @@
 			await upload3mf(file);
 			loadedName = converted.name || name;
 			converted3mf = true;
+			prepareSession = false;
 			await waitForBuildDetails();
 			view = 'viewer';
-			statusText = `${loadedName} is on the machine. Inspect the 3MF, then open the print report.`;
+			statusText = `${loadedName} is on the machine. Inspect the 3MF, then open the print report or run.`;
 		} catch (error: any) {
 			statusText = importErrorMessage(error);
-			view = 'library';
+			view = 'convert';
 		} finally {
 			stopProgressPoll();
 			clearProgress();
@@ -518,12 +552,13 @@
 		return preview?.platform?.builduuid || partlist?.builduuid || '';
 	}
 
-	async function scanBuildLayers (builduuid: string, thickness: number, collectGeometry: boolean) {
+	async function scanBuildLayers (builduuid: string, thickness: number, collectGeometry: boolean, onProgress?: (done: number, total: number) => void) {
 		const layerCount = Number(partDetails?.layercount || 0);
 		const empty: number[] = [];
 		const totals = { partArea: 0, supportArea: 0, scanSeconds: 0, hasLoops: false };
 		const workers = 6;
 		let next = 0;
+		let done = 0;
 		async function worker () {
 			while (next < layerCount) {
 				const layerindex = next++;
@@ -537,6 +572,8 @@
 				} catch {
 					empty.push(layerindex);
 				}
+				done += 1;
+				onProgress?.(done, layerCount);
 			}
 		}
 		await Promise.all(Array.from({ length: Math.min(workers, Math.max(layerCount, 1)) }, () => worker()));
@@ -581,9 +618,14 @@
 			return;
 		}
 		nativeReportStatus = 'Calculating geometry and print time from the 3MF…';
+		reportLoading = true;
+		reportPct = 0;
 		const token = ++nativeScanToken;
 		try {
-			const result = await scanBuildLayers(builduuid, thickness, true);
+			const result = await scanBuildLayers(builduuid, thickness, true, (done, total) => {
+				if (token !== nativeScanToken) return;
+				reportPct = total > 0 ? Math.round((done * 100) / total) : 0;
+			});
 			if (token !== nativeScanToken) return;
 			emptyLayers = result.empty;
 			emptyLayerScan = result.empty.length
@@ -592,10 +634,14 @@
 			scannedBuild = builduuid;
 			nativeGeometry = result.geometry;
 			nativeReportStatus = `${partDetails?.layercount ?? loadedLayers} layers · ${formatAmount(thickness * 1000)} µm per layer`;
+			reportPct = 100;
 		} catch (error: any) {
 			if (token !== nativeScanToken) return;
 			nativeGeometry = null;
 			nativeReportStatus = error?.message || 'Could not calculate this 3MF report.';
+		} finally {
+			if (token === nativeScanToken)
+				reportLoading = false;
 		}
 	}
 
@@ -637,8 +683,8 @@
 			const job = await importExchange(file, token);
 			applyJobSummary(job, file.name, 'job');
 			pendingExchange = null;
-			view = 'library';
-			statusText = `${file.name} imported. Convert to 3MF.`;
+			requestFilename(file.name);
+			statusText = `${file.name} imported. Name the 3MF file.`;
 		} catch (error) {
 			loadedName = previousName;
 			vulcanJob = previousJob;
@@ -664,6 +710,7 @@
 				loadedName = file.name;
 				loadedKind = '3mf';
 				converted3mf = true;
+				prepareSession = false;
 				await waitForBuildDetails();
 				loadedLayers = partDetails?.layercount != null ? String(partDetails.layercount) : '—';
 				loadedThickness = partDetails?.globallayerthickness ? `${partDetails.globallayerthickness} mm` : '—';
@@ -671,7 +718,7 @@
 				loadedHeight = Number.isFinite(height) ? `${height.toFixed(2)} mm` : '—';
 				updateNativePowder();
 				view = 'viewer';
-				statusText = `${file.name} loaded. Inspect the 3MF, then open the print report.`;
+				statusText = `${file.name} loaded. Inspect the 3MF, then open the print report or run.`;
 			} else if (exchangeKind(file.name)) {
 				await connectPrepare();
 				pendingExchange = file;
@@ -686,6 +733,7 @@
 			clearProgress();
 			busy = false;
 			if (fileInput) fileInput.value = '';
+			if (threeMfInput) threeMfInput.value = '';
 		}
 	}
 
@@ -707,9 +755,12 @@
 	}
 
 	async function openPrepare () {
+		prepareSession = true;
 		view = 'prepare';
 		clearPrepareError();
-		statusText = 'Prepare an STL model.';
+		statusText = convertReady
+			? `${loadedName} sliced. Convert to 3MF.`
+			: 'Import an STL or SLC model.';
 		if (!frameSrc) {
 			try { await connectPrepare(); }
 			catch { /* error text is shown in the prepare host */ }
@@ -732,17 +783,37 @@
 	async function onPrepareMessage (event: MessageEvent) {
 		if (!event.data) return;
 		if (event.data.type === 'mastrex-job-ready') {
+			if (machineReady)
+				return;
 			if (!acceptPreparedJob(event.data.job))
 				return;
 			const preparedName = event.data.job?.summary?.filename || 'prepared job';
-			applyJobSummary(event.data.job, preparedName, view === 'prepare' ? 'stl' : (loadedKind || 'job'));
+			const importedJob = loadedKind === 'job';
+			applyJobSummary(event.data.job, preparedName, importedJob ? 'job' : (view === 'prepare' || prepareSession ? 'stl' : (loadedKind || 'job')));
+			if (!importedJob)
+				prepareSession = true;
 			expectedJobName = preparedName;
 			stopProgressPoll();
 			clearProgress();
 			clearPrepareError();
-			if (view !== 'prepare')
+			if (view !== 'prepare' && view !== 'convert')
 				view = 'library';
-			statusText = `${loadedName} sliced. Convert to 3MF.`;
+			statusText = importedJob
+				? `${loadedName} imported. Name the 3MF file.`
+				: `${loadedName} sliced. Convert to 3MF.`;
+			return;
+		}
+		if (event.data.type === 'mastrex-open-convert') {
+			if (!acceptPreparedJob(event.data.job) && event.data.job)
+				return;
+			if (event.data.job)
+				applyJobSummary(event.data.job, event.data.job?.summary?.filename || loadedName || 'prepared job', loadedKind || 'stl');
+			requestFilename(loadedName || event.data.job?.summary?.filename || 'build');
+			return;
+		}
+		if (event.data.type === 'mastrex-report-calculated') {
+			reportLoading = false;
+			reportPct = 100;
 			return;
 		}
 		if (event.data.type === 'mastrex-report-ready' && vulcanJob) {
@@ -760,8 +831,9 @@
 				await upload3mf(file);
 				loadedName = event.data.name || file.name;
 				converted3mf = true;
+				prepareSession = false;
 				view = 'viewer';
-				statusText = `${loadedName} is on the machine. Inspect the 3MF, then open the print report.`;
+				statusText = `${loadedName} is on the machine. Inspect the 3MF, then open the print report or run.`;
 			} catch (error: any) {
 				statusText = error?.message || 'Could not load the generated 3MF.';
 			} finally {
@@ -846,12 +918,18 @@
 			statusText = 'Import or prepare a job before opening the print report.';
 			return;
 		}
-		reportVisited = true;
 		view = 'report';
+		reportLoading = true;
+		reportPct = 0;
 		statusText = shownName ? `Print report · ${shownName}` : 'Print report';
 		void collectPowder();
 		if (!vulcanJob)
 			void loadNativeReport();
+	}
+
+	function skipReportToRun () {
+		reportLoading = false;
+		runBuild();
 	}
 
 	function openViewer () {
@@ -876,11 +954,19 @@
 
 	function goStep (step: Phase) {
 		if (step === 'start') {
+			if (prepareSession && loadedKind !== 'job' && !machineReady) {
+				void openPrepare();
+				return;
+			}
 			view = 'library';
+			statusText = machineReady
+				? `${shownName} is loaded. Open the 3MF viewer.`
+				: convertReady
+					? `${loadedName} sliced. Convert to 3MF.`
+					: 'Import a job file, an STL or SLC, or a 3MF.';
 			return;
 		}
-		if (step === 'convert' && vulcanJob && !machineReady) {
-			view = 'library';
+		if (step === 'convert' && convertReady) {
 			requestFilename(loadedName);
 			return;
 		}
@@ -888,12 +974,8 @@
 			openViewer();
 			return;
 		}
-		if (step === 'report') {
+		if (step === 'report')
 			void openReport();
-			return;
-		}
-		if (step === 'run')
-			runBuild();
 	}
 
 	function clearLocalJob () {
@@ -902,6 +984,7 @@
 		loadedKind = '';
 		loadedLayers = loadedThickness = 		loadedHeight = '—';
 		converted3mf = false;
+		prepareSession = false;
 		emptyLayers = [];
 		emptyLayerScan = '';
 		scannedBuild = '';
@@ -911,9 +994,10 @@
 		selectedName = '';
 		selectedFile = null;
 		expectedJobName = '';
-		reportVisited = false;
+		reportLoading = false;
+		reportPct = 0;
 		view = 'library';
-		statusText = 'Import a job, prepare an STL, or open the 3MF viewer.';
+		statusText = 'Import a job file, an STL or SLC, or a 3MF.';
 		clearPrepareError();
 	}
 
@@ -1002,20 +1086,23 @@
 				<button type="button" onclick={() => goStep('start')}>1 Start</button>
 			</li>
 			<li class:active={phase === 'convert'} class:done={machineReady}>
-				<button type="button" onclick={() => goStep('convert')} disabled={!convertReady && !machineReady}>2 Convert</button>
+				<button type="button" onclick={() => goStep('convert')} disabled={!convertReady}>2 Convert</button>
 			</li>
-			<li class:active={phase === 'viewer'} class:done={reportVisited || phase === 'run'}>
-				<button type="button" onclick={() => goStep('viewer')}>3 Viewer</button>
+			<li class:active={phase === 'viewer'} class:done={phase === 'report'}>
+				<button type="button" onclick={() => goStep('viewer')} disabled={!machineReady}>3 Viewer</button>
 			</li>
-			<li class:active={phase === 'report'} class:done={reportVisited && phase === 'run'}>
-				<button type="button" onclick={() => goStep('report')} disabled={!jobLoaded && !machineReady}>4 Report</button>
-			</li>
-			<li class:active={phase === 'run'}>
-				<button type="button" onclick={() => goStep('run')} disabled={!machineReady}>5 Run</button>
+			<li class:active={phase === 'report'}>
+				<button type="button" onclick={() => goStep('report')} disabled={!machineReady}>4 Report</button>
 			</li>
 		</ol>
 		<div class="sequence-job">
 			<strong>{shownName}</strong>
+			{#if emptyLayerBadge}
+				<span class="layer-badge" class:warn={emptyLayers.length > 0} title={emptyLayerBadge}>{emptyLayerBadge}</span>
+			{/if}
+			{#if heightCheck.possible === false}
+				<span class="layer-badge warn">M3 travel {formatAmount(heightCheck.travel)} mm</span>
+			{/if}
 			<button class="remove" type="button" onclick={() => void removeJob()} disabled={!jobLoaded || busy}>Remove job</button>
 		</div>
 	</header>
@@ -1038,8 +1125,8 @@
 		{/if}
 	</section>
 
-	{#if view === 'prepare'}
-		<div class="prepare-host">
+	{#if view === 'prepare' || (prepareSession && loadedKind !== 'job' && frameSrc)}
+		<div class="prepare-host" hidden={view !== 'prepare'}>
 			<div class="prepare-bar">
 				<button onclick={() => { stopProgressPoll(); view = 'library'; }}>← Build</button>
 				<span>1 Model · 2 Supports · 3 Process and slice</span>
@@ -1056,18 +1143,50 @@
 				</button>
 			{/if}
 		</div>
+	{/if}
+	{#if view === 'convert'}
+		<div class="library-wrap">
+			<section class="card convert-card">
+				<span class="eyebrow">CONVERT</span>
+				<h1>Name the 3MF file</h1>
+				<p>Converting {convertSourceLabel} <strong>{convertSourceName}</strong>.</p>
+				<p>{convertSourceFormat === 'htmjob'
+					? 'This HTMJOB already contains the laser scan paths. Conversion writes those paths into the machine 3MF.'
+					: convertSourceFormat === 'mjob'
+						? 'This MJOB already contains the sliced laser scan paths. Conversion writes those paths into the machine 3MF.'
+						: 'Conversion writes the prepared scan paths into the machine 3MF.'}</p>
+				<p>This is the file the machine viewer will open.</p>
+				<form class="convert-form" onsubmit={(event) => { event.preventDefault(); void confirmFilename(); }}>
+					<input bind:value={filenameDraft} maxlength="80" disabled={busy} />
+					<div class="actions">
+						<button type="button" onclick={cancelConvert} disabled={busy}>Cancel</button>
+						<button class="primary" type="submit" disabled={busy || !filenameDraft.trim()}>Convert to 3MF</button>
+					</div>
+				</form>
+			</section>
+		</div>
 	{:else if view === 'report'}
 		<div class="prepare-host">
 			<div class="prepare-bar">
 				<button onclick={() => { view = machineReady ? 'viewer' : 'library'; }}>← {machineReady ? 'Viewer' : 'Build'}</button>
 				<span>Print report · {shownName}</span>
 				{#if machineReady}
-					<button onclick={openViewer}>Open 3MF viewer</button>
 					<button class="primary" onclick={runBuild}>Run</button>
 				{/if}
 			</div>
+			{#if reportLoading}
+				<section class="report-wait">
+					<strong>{reportPct}%</strong>
+					<p>Calculating print report…</p>
+					<div class="progress-track"><span style={`width:${reportPct}%`}></span></div>
+					{#if machineReady}
+						<button class="primary" type="button" onclick={skipReportToRun}>Skip to Run</button>
+					{/if}
+				</section>
+			{/if}
 			{#if vulcanJob && reportSrc}
 				<iframe
+					class:report-hidden={reportLoading}
 					title="Print report"
 					src={reportSrc}
 					onload={(event) => {
@@ -1076,7 +1195,7 @@
 						void collectPowder();
 					}}
 				></iframe>
-			{:else}
+			{:else if !reportLoading}
 				<section class="shared-report">
 					<div class="report-heading">
 						<div>
@@ -1140,14 +1259,14 @@
 			<div class="prepare-bar">
 				<button onclick={() => { view = 'library'; }}>← Build</button>
 				<span>{shownName ? `3MF viewer · ${shownName}` : '3MF viewer'}</span>
+				{#if machineReady}
+					<button onclick={() => void openReport()} disabled={busy}>Print report</button>
+					<button class="primary" onclick={runBuild} disabled={busy}>Run</button>
+				{/if}
 			</div>
-			{#if emptyLayerScan || currentEmptyLayer || heightCheck.possible === false}
-				<div class="viewer-notes" class:warn={emptyLayers.length > 0 || currentEmptyLayer || heightCheck.possible === false}>
-					{#if emptyLayerScan}<p>{emptyLayerScan}</p>{/if}
-					{#if currentEmptyLayer}<p>Layer {walk(page.modules || []).find((module: any) => module.type === 'layerview')?.platform?.currentlayer} is empty.</p>{/if}
-					{#if heightCheck.possible === false}
-						<p>Build height {formatAmount(heightCheck.height)} mm exceeds the M3 axis travel of {formatAmount(heightCheck.travel)} mm.</p>
-					{/if}
+			{#if currentEmptyLayer}
+				<div class="viewer-notes warn">
+					<p>Layer {walk(page.modules || []).find((module: any) => module.type === 'layerview')?.platform?.currentlayer} is empty.</p>
 				</div>
 			{/if}
 			<div class="viewer-body">
@@ -1158,25 +1277,43 @@
 				{/each}
 			</div>
 		</div>
-	{:else}
+	{:else if view !== 'prepare'}
 		<div class="library-wrap">
 			<div class="library">
 				<section class="card">
 					<span class="eyebrow">START</span>
 					<h1>Choose how to begin</h1>
-					<div class="start-actions">
-						<button class="primary" onclick={() => fileInput?.click()} disabled={busy}>Import a job file</button>
-						<button class="prepare-stl" onclick={() => void openPrepare()} disabled={busy}>Prepare an STL model</button>
-						<button onclick={openViewer} disabled={busy}>Open 3MF viewer</button>
+					<div class="start-cards">
+						<button class="start-card primary-card" type="button" onclick={() => fileInput?.click()} disabled={busy}>
+							<span class="start-icon"><FileArchive size={28} /></span>
+							<strong>Import a job file</strong>
+							<small>HTMJOB · MJOB · CLI / CLI+</small>
+						</button>
+						<button class="start-card" type="button" onclick={() => void openPrepare()} disabled={busy}>
+							<span class="start-icon"><Box size={28} /></span>
+							<strong>Import STL/SLC</strong>
+							<small>STL models and SLC slices</small>
+						</button>
+						<button class="start-card" type="button" onclick={() => threeMfInput?.click()} disabled={busy}>
+							<span class="start-icon"><Layers size={28} /></span>
+							<strong>I have a 3mf</strong>
+							<small>Open a machine 3MF in the viewer</small>
+						</button>
 					</div>
 					<div class="drop">
-						<strong>Accepted files</strong>
-						<small>.htmjob · .mjob · .slc · .cli / .cli+ · .3mf</small>
+						<strong>Selected file</strong>
 						<span>{selectedName || 'No file selected'}</span>
 						<input
 							bind:this={fileInput}
 							type="file"
-							accept=".htmjob,.mjob,.slc,.cli,.cli+,.3mf"
+							accept=".htmjob,.mjob,.cli,.cli+"
+							hidden
+							onchange={(event) => onFileChosen((event.currentTarget as HTMLInputElement).files?.[0] || null)}
+						/>
+						<input
+							bind:this={threeMfInput}
+							type="file"
+							accept=".3mf"
 							hidden
 							onchange={(event) => onFileChosen((event.currentTarget as HTMLInputElement).files?.[0] || null)}
 						/>
@@ -1232,33 +1369,11 @@
 							<button class="primary" onclick={openViewer} disabled={busy}>3 Open 3MF viewer</button>
 						{/if}
 					</div>
-					{#if jobLoaded}
-						<div class="actions secondary">
-							<button onclick={() => void openReport()} disabled={busy}>Print report</button>
-							{#if machineReady}
-								<button class="run" onclick={runBuild} disabled={busy}>Run</button>
-							{/if}
-						</div>
-					{/if}
 				</section>
 			</div>
 		</div>
 	{/if}
 </div>
-
-{#if askFilename}
-	<div class="modal">
-		<form class="dialog" onsubmit={(event) => { event.preventDefault(); void confirmFilename(); }}>
-			<h2>Name the 3MF file</h2>
-			<p>This is the file the machine viewer will open.</p>
-			<input bind:value={filenameDraft} maxlength="80" />
-			<div class="actions">
-				<button type="button" onclick={() => { askFilename = false; }}>Cancel</button>
-				<button class="primary" type="submit">Convert to 3MF</button>
-			</div>
-		</form>
-	</div>
-{/if}
 
 <style>
 	.build-shell {
@@ -1291,8 +1406,9 @@
 		padding: 8px 10px;
 		font-size: 12px;
 	}
-	.steps li.active button { color: #fff; background: #3a3a3a; }
-	.steps li.done button { color: #f2f2f2; }
+	.steps li.active button { color: #fff; background: #d83120; }
+	.steps li.done button { color: #f2f2f2; background: #3a3a3a; }
+	.steps button:disabled { opacity: 0.45; }
 	.sequence-job {
 		display: flex;
 		align-items: center;
@@ -1307,6 +1423,15 @@
 		color: #f2f2f2;
 		font-size: 13px;
 	}
+	.layer-badge {
+		max-width: 220px;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		color: #bdbdbd;
+		font-size: 12px;
+	}
+	.layer-badge.warn { color: #f0c36a; }
 	.remove {
 		background: #5a2420;
 		color: #ffd2cc;
@@ -1367,12 +1492,42 @@
 	}
 	.eyebrow { color: #9a9a9a; font-size: 11px; letter-spacing: 0.12em; }
 	h1, h2 { margin: 8px 0; }
-	.start-actions {
+	.start-cards {
 		display: grid;
-		gap: 8px;
-		margin-bottom: 14px;
+		gap: 12px;
+		margin: 8px 0 14px;
 	}
-	.start-actions button, .prepare-stl { width: 100%; padding: 12px; }
+	.start-card {
+		width: 100%;
+		min-height: 108px;
+		padding: 18px 18px 16px;
+		border-radius: 18px;
+		background: #3b3b3b;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 8px;
+		text-align: left;
+	}
+	.start-card strong { font-size: 20px; font-weight: 600; }
+	.start-card small { color: #cfcfcf; font-size: 13px; }
+	.start-icon {
+		width: 42px;
+		height: 42px;
+		border-radius: 12px;
+		background: #2c2c2c;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		color: #f2f2f2;
+	}
+	.start-card.primary-card {
+		background: linear-gradient(165deg, #e23a2c, #c4271c);
+	}
+	.start-card.primary-card small { color: #ffd7d1; }
+	.start-card.primary-card .start-icon { background: rgba(0, 0, 0, 0.18); color: #fff; }
+	.start-card:disabled { opacity: 0.55; }
 	.drop {
 		border: 1px solid #3d3d3d;
 		border-radius: 16px;
@@ -1383,7 +1538,6 @@
 		gap: 6px;
 		background: #242424;
 	}
-	.drop small { color: #9a9a9a; font-size: 12px; }
 	button {
 		border: 0;
 		border-radius: 10px;
@@ -1391,7 +1545,7 @@
 		color: #fff;
 		padding: 8px 14px;
 	}
-	.prepare-stl, .primary, .run { background: #d83120; }
+	.primary { background: #d83120; }
 	.stats {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
@@ -1408,9 +1562,8 @@
 	}
 	.stats span { color: #aaa; font-size: 12px; }
 	.actions { display: flex; gap: 10px; margin-top: auto; }
-	.actions.secondary { margin-top: 10px; }
 	.actions .primary { flex: 1; }
-	.run { background: #d83120; }
+	.prepare-host[hidden] { display: none !important; }
 	.prepare-host, .viewer-host {
 		flex: 1;
 		min-height: 0;
@@ -1426,6 +1579,7 @@
 		font-size: 13px;
 	}
 	.prepare-error { color: #f2f2f2; }
+	.report-hidden { display: none !important; }
 	.prepare-host iframe, .viewer-body, .viewer-module {
 		flex: 1;
 		min-height: 0;
@@ -1465,7 +1619,6 @@
 		color: #f2f2f2;
 	}
 	.viewer-notes p { margin: 0; }
-	.viewer-notes p + p { margin-top: 4px; }
 	.viewer-host :global(button[title="Run"]) { display: none !important; }
 	.report-material {
 		display: grid;
@@ -1509,30 +1662,40 @@
 		color: #fff;
 		padding: 8px 10px;
 	}
-	.modal {
-		position: fixed;
-		inset: 0;
-		background: rgba(0,0,0,.45);
-		display: grid;
-		place-items: center;
-		z-index: 40;
+	.convert-card {
+		max-width: 480px;
 	}
-	.dialog {
-		width: min(380px, calc(100vw - 32px));
-		background: #fff;
-		color: #1e1e1e;
-		border-radius: 20px;
-		padding: 22px;
+	.convert-card p { color: #bbb; }
+	.convert-form {
 		display: flex;
 		flex-direction: column;
-		gap: 10px;
+		gap: 12px;
+		margin-top: 12px;
 	}
-	.dialog input {
+	.convert-form input {
 		border: 0;
-		border-bottom: 1px solid #ddd;
-		padding: 8px 0;
+		border-radius: 10px;
+		background: #333;
+		color: #fff;
+		padding: 10px 12px;
 		font-size: 16px;
 	}
+	.report-wait {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 12px;
+		background: #2a2a2a;
+		border-radius: 18px;
+		color: #f2f2f2;
+		padding: 28px;
+	}
+	.report-wait strong { font-size: 42px; }
+	.report-wait .progress-track { width: min(420px, 80%); }
+	.prepare-bar { justify-content: flex-start; }
+	.prepare-bar span { flex: 1; }
 	@media (max-width: 900px) {
 		.library { grid-template-columns: 1fr; overflow: auto; }
 		.steps { flex-direction: column; }

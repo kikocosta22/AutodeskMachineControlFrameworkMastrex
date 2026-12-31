@@ -221,6 +221,8 @@
 		if (platform) {
 			sliderValue = platform.currentlayer || 0;
 		}
+		if (initialized && layerViewer && platform)
+			untrack(() => onDataChanged(module));
 	});
 
 	function getCurrentColorSet(): Record<string, string> | null {
@@ -443,7 +445,9 @@
 				layerViewer.setOrigin(platform.originx || 0, platform.originy || 0);
 				centerOnPlatform();
 
-				platform.displayed_layer = 0;
+				// Layer 0 is a real first slice. Mark it unloaded so the plate
+				// draws that slice as soon as the viewer is ready.
+				platform.displayed_layer = -1;
 				platform.displayed_build = 0;
 				platform.displayed_scatterplot = '';
 			}
@@ -460,6 +464,45 @@
 		} catch (e) {
 			console.warn('[LayerView] init failed:', e);
 		}
+	}
+
+	function loadCurrentLayer (attempt: number) {
+		if (!layerViewer || !platform || !app) return;
+		const builduuid = platform.builduuid;
+		const layerindex = Number(platform.currentlayer) || 0;
+		if (!builduuid) {
+			if (attempt < 8)
+				setTimeout(() => loadCurrentLayer(attempt + 1), 150);
+			return;
+		}
+		app.axiosPostRequest('/build/toolpath', {
+			builduuid,
+			layerindex
+		})
+		.then((layerJSON: any) => {
+			if (!layerViewer || !platform) return;
+			if (platform.builduuid !== builduuid || (Number(platform.currentlayer) || 0) !== layerindex)
+				return;
+			const segments = layerJSON?.data?.segments;
+			if ((!Array.isArray(segments) || segments.length === 0) && Number(platform.layercount) > 0 && attempt < 8) {
+				setTimeout(() => loadCurrentLayer(attempt + 1), 150);
+				return;
+			}
+			clearHover();
+			buildPowerRange = readPowerRange(layerJSON.data);
+			layerViewer.loadLayer(segments, layerJSON.data.parts);
+			layerPowerRange = layerViewer.getLayerPowerRange();
+			layerVelocityRange = layerViewer.getLayerVelocityRange();
+			refreshTimeline();
+			layerViewer.RenderScene(true);
+		})
+		.catch((err: any) => {
+			console.warn('[LayerView] layer load error:', err?.response || err);
+			if (attempt < 8)
+				setTimeout(() => loadCurrentLayer(attempt + 1), 150);
+			else if (layerViewer)
+				layerViewer.RenderScene(true);
+		});
 	}
 
 	function onDataChanged(sender: any) {
@@ -484,26 +527,7 @@
 			platform.displayed_build = platform.builduuid;
 			platform.displayed_partstateversion = platform.partstateversion;
 			sliderValue = platform.currentlayer || 0;
-
-			app.axiosPostRequest('/build/toolpath', {
-				builduuid: platform.builduuid,
-				layerindex: platform.currentlayer
-			})
-			.then((layerJSON: any) => {
-				if (layerViewer) {
-					clearHover();
-					buildPowerRange = readPowerRange(layerJSON.data);
-					layerViewer.loadLayer(layerJSON.data.segments, layerJSON.data.parts);
-					layerPowerRange = layerViewer.getLayerPowerRange();
-					layerVelocityRange = layerViewer.getLayerVelocityRange();
-					refreshTimeline();
-					layerViewer.RenderScene(true);
-				}
-			})
-			.catch((err: any) => {
-				console.warn('[LayerView] layer load error:', err?.response || err);
-				if (layerViewer) layerViewer.RenderScene(true);
-			});
+			loadCurrentLayer(0);
 		}
 
 		const scatterPlotUUID = typeof platform.scatterplotuuid === 'string' ? platform.scatterplotuuid.toLowerCase() : NULL_UUID;
@@ -1089,18 +1113,22 @@
 		module.onDataHasChanged = onDataChanged;
 
 		if (platform) {
-			platform.displayed_layer = 0;
+			platform.displayed_layer = -1;
 			platform.displayed_build = 0;
 			platform.displayed_scatterplot = '';
 		}
 
 		requestAnimationFrame(() => {
 			ensureInit();
+			if (initialized)
+				onDataChanged(module);
 		});
 
 		const ro = new ResizeObserver(() => {
 			if (!initialized) {
 				ensureInit();
+				if (initialized)
+					onDataChanged(module);
 			} else if (layerViewer && containerEl) {
 				const w = containerEl.clientWidth, h = containerEl.clientHeight;
 				if (w > 0 && h > 0) {
@@ -1121,7 +1149,7 @@
 		clearHover();
 		pointLoadCounter++;
 		if (platform) {
-			platform.displayed_layer = 0;
+			platform.displayed_layer = -1;
 			platform.displayed_build = 0;
 			platform.displayed_scatterplot = '';
 		}
